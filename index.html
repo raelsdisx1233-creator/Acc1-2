@@ -1,889 +1,1035 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบเช็คชื่อดิจิทัล - ปวส.บัญชี 1/2 เทคนิคจันทบุรี</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่ายและทันสมัย -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
-                    },
-                    colors: {
-                        college: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            800: '#3730a3',
-                            900: '#1e1b4b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom animations & smooth scrollbar */
-        body {
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .check-pop {
-            animation: popScale 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        @keyframes popScale {
-            0% { transform: scale(0.8); }
-            50% { transform: scale(1.15); }
-            100% { transform: scale(1); }
-        }
-        /* Hide scrollbar for horizontal filter pills on mobile */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเช็คชื่อดิจิทัล — ปวช.1/1 ถึง ปวส.1/2 แผนกการบัญชี เทคนิคจันทบุรี</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(160deg, #eff6ff 0%, #f8fafc 45%, #f0f9ff 100%);
+      min-height: 100vh;
+    }
+    .tab-active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.35);
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased pb-28">
-
-    <!-- Header Section -->
-    <header class="bg-gradient-to-br from-college-900 via-college-800 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-3xl mx-auto px-4 py-4">
-            <div class="flex items-start justify-between gap-2">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100 text-xs font-medium mb-1.5 backdrop-blur-sm">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        ระบบเช็คชื่อดิจิทัล
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-snug">
-                        ปวส.บัญชี 1/2 เทคนิคจันทบุรี
-                    </h1>
-                </div>
-                <!-- History & Random Picker Quick Buttons -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="openRandomModal()" title="สุ่มชื่อผู้โชคดี" class="p-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/30 transition flex items-center gap-1.5 text-xs font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                        <span class="hidden sm:inline">สุ่มชื่อ</span>
-                    </button>
-                    <button onclick="openHistoryModal()" title="ประวัติการบันทึก" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1.5 text-xs font-medium">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span class="hidden sm:inline">ประวัติ</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Activity / Subject & Date Inputs -->
-            <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <div class="sm:col-span-7 relative">
-                    <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-indigo-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                    </div>
-                    <input type="text" id="subjectInput" placeholder="ระบุชื่อวิชา / กิจกรรม / คาบเรียน..." 
-                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-indigo-200/70 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition">
-                </div>
-                <div class="sm:col-span-5 relative">
-                    <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-indigo-300">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    </div>
-                    <input type="text" id="dateInput" 
-                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition">
-                </div>
-            </div>
+<body class="text-slate-800 pb-16">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-5">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white rounded-2xl p-5 sm:p-6 shadow-lg mb-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-medium bg-white/15 backdrop-blur px-3 py-1 rounded-full mb-2">
+            แผนกวิชาการบัญชี · วิทยาลัยเทคนิคจันทบุรี
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            ระบบเช็คชื่อรายวัน &amp; ประวัติย้อนหลัง (ปวช.1/1 – ปวส.1/2)
+          </h1>
+          <p class="text-xs sm:text-sm text-blue-100 mt-1">
+            บันทึกแยกตามวันที่ ระดับชั้น และกลุ่มเรียน · เก็บข้อมูลในเครื่อง (localStorage) · รองรับคัดลอกสรุปส่ง LINE และส่งออก CSV
+          </p>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchPage('check')" id="nav-check" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer">
+            เช็คชื่อวันนี้
+          </button>
+          <button onclick="switchPage('history')" id="nav-history" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+            ประวัติย้อนหลัง
+          </button>
+          <button onclick="switchPage('roster')" id="nav-roster" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+            จัดการรายชื่อ
+          </button>
+        </div>
+      </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Class / Group Selector & Date Bar -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 mb-5">
+      <div class="mb-3">
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+          เลือกระดับชั้นและกลุ่มเรียน (เรียง ปวช.1/1 – ปวส.1/2)
+        </label>
+        <div id="class-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
 
-        <!-- Dashboard Summary Cards -->
-        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center">
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                    <p class="text-xs text-slate-500 font-medium">ทั้งหมด</p>
-                    <p id="totalCount" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-0.5">22</p>
-                    <p class="text-[11px] text-slate-400">คน</p>
-                </div>
-                <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/70">
-                    <p class="text-xs text-emerald-700 font-medium">เช็คชื่อแล้ว</p>
-                    <p id="presentCount" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-0.5">0</p>
-                    <p id="presentPercent" class="text-[11px] text-emerald-600 font-medium">0%</p>
-                </div>
-                <div class="p-2.5 rounded-xl bg-rose-50/80 border border-rose-200/70">
-                    <p class="text-xs text-rose-700 font-medium">ยังไม่เช็ค</p>
-                    <p id="absentCount" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-0.5">22</p>
-                    <p class="text-[11px] text-rose-500">คน</p>
-                </div>
-            </div>
-            <!-- Progress Bar -->
-            <div class="mt-3 w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-        </section>
-
-        <!-- Search, Filter & Quick Bulk Actions -->
-        <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-3">
-            <!-- Search Input -->
-            <div class="relative">
-                <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-                <input type="text" id="searchInput" placeholder="ค้นหาชื่อ, นามสกุล หรือรหัสนักศึกษา..." 
-                    class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-college-600 focus:bg-white transition">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <!-- Filter Tabs & Bulk Buttons -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <!-- Filter Pills -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-college-600 text-white shadow-sm transition">
-                        ทั้งหมด
-                    </button>
-                    <button onclick="setFilter('present')" id="filter-present" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                        มาแล้ว
-                    </button>
-                    <button onclick="setFilter('absent')" id="filter-absent" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                        ยังไม่เช็ค
-                    </button>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex items-center gap-1.5">
-                    <button onclick="checkAll()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                        ติ๊กทั้งหมด
-                    </button>
-                    <button onclick="confirmResetAll()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 transition flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        ล้างค่า
-                    </button>
-                    <button onclick="openAddStudentModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                        เพิ่มชื่อ
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Student Checklist Container -->
-        <section id="studentList" class="space-y-2.5">
-            <!-- Rendered via JavaScript -->
-        </section>
-
-        <!-- Empty Search State -->
-        <div id="emptyState" class="hidden bg-white rounded-2xl p-8 text-center border border-slate-200/80">
-            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-            <p class="text-slate-600 font-medium">ไม่พบรายชื่อที่ค้นหา</p>
-            <p class="text-xs text-slate-400 mt-1">ลองค้นหาด้วยคำอื่น หรือกดล้างตัวกรอง</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100 items-end">
+        <div>
+          <label for="selected-date" class="block text-xs font-medium text-slate-600 mb-1">
+            วันที่เช็คชื่อ / วันที่ต้องการดู
+          </label>
+          <input type="date" id="selected-date" onchange="onDateOrClassChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
+        <div>
+          <label for="search-input" class="block text-xs font-medium text-slate-600 mb-1">
+            ค้นหาเลขที่ ชื่อ นามสกุล หรือกลุ่มกิจกรรม
+          </label>
+          <input type="text" id="search-input" oninput="renderCheckList()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="flex flex-wrap gap-2 sm:justify-end">
+          <button onclick="markAllPresent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+            มาทั้งหมด
+          </button>
+          <button onclick="clearAllStatus()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer">
+            ล้างสถานะวันนี้
+          </button>
+          <button onclick="pickRandomStudent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+            สุ่มชื่อ
+          </button>
+        </div>
+      </div>
+    </section>
 
+    <!-- PAGE 1: DAILY CHECK-IN -->
+    <main id="page-check">
+      <!-- Real-time Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">ทั้งหมดในห้อง</div>
+          <div id="stat-total" class="text-2xl font-bold text-slate-800 mt-0.5">0</div>
+        </div>
+        <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
+          <div class="text-xs text-emerald-700 font-medium">มาเรียน</div>
+          <div id="stat-present" class="text-2xl font-bold text-emerald-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 shadow-sm">
+          <div class="text-xs text-amber-800 font-medium">สาย</div>
+          <div id="stat-late" class="text-2xl font-bold text-amber-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200 shadow-sm">
+          <div class="text-xs text-sky-800 font-medium">ลา</div>
+          <div id="stat-leave" class="text-2xl font-bold text-sky-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-rose-50 rounded-2xl p-3.5 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-xs text-rose-800 font-medium">ขาด / ยังไม่ติ๊ก</div>
+          <div id="stat-absent" class="text-2xl font-bold text-rose-700 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-sm font-medium text-slate-700">
+          กำลังเช็คชื่อ: <span id="current-room-label" class="font-bold text-blue-700"></span>
+          <span class="text-slate-400 mx-1">|</span>
+          วันที่: <span id="current-date-label" class="font-semibold text-slate-800"></span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyLineSummary()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-green-600 hover:bg-green-700 text-white shadow-sm transition cursor-pointer">
+            คัดลอกสรุปส่ง LINE
+          </button>
+          <button onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">
+            ดาวน์โหลด CSV วันนี้
+          </button>
+        </div>
+      </div>
+
+      <!-- Student Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-700 text-xs sm:text-sm border-b border-slate-200">
+                <th class="py-3 px-3 w-16 text-center">เลขที่</th>
+                <th class="py-3 px-3">ชื่อ - นามสกุล</th>
+                <th class="py-3 px-3 hidden md:table-cell">กลุ่มกิจกรรม</th>
+                <th class="py-3 px-3 text-center">สถานะเช็คชื่อ</th>
+                <th class="py-3 px-3 min-w-[160px]">หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="student-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
     </main>
 
-    <!-- Bottom Sticky Action Bar -->
-    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-30">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- Copy Summary for LINE -->
-            <button onclick="copySummaryForLine()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-medium text-xs sm:text-sm shadow-sm shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                <span>คัดลอกสรุปส่ง LINE</span>
+    <!-- PAGE 2: DETAILED HISTORY -->
+    <section id="page-history" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">ประวัติการเช็คชื่อย้อนหลังแบบละเอียด</h2>
+            <p class="text-xs text-slate-500">เลือกดูวันที่ที่บันทึกไว้ของห้องปัจจุบัน หรือดูสรุปทุกวันที่บันทึกในเครื่อง</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportAllHistoryCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
+              ส่งออกประวัติทั้งหมด (CSV)
             </button>
-
-            <!-- Export CSV (Excel) -->
-            <button onclick="exportToCSV()" class="py-2.5 px-3.5 rounded-xl bg-college-700 hover:bg-college-800 active:scale-[0.98] text-white font-medium text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5" title="ดาวน์โหลดไฟล์ Excel (.csv)">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                <span>Excel</span>
-            </button>
-
-            <!-- Save Snapshot to History -->
-            <button onclick="saveSessionSnapshot()" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-medium text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5" title="บันทึกประวัติการเช็คชื่อรอบนี้">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                <span class="hidden sm:inline">บันทึกประวัติ</span>
-            </button>
+          </div>
         </div>
-    </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
-        <div class="bg-slate-900/95 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-sm">
-            <span id="toastIcon" class="text-emerald-400">✓</span>
-            <span id="toastMessage">ดำเนินการเรียบร้อย</span>
-        </div>
-    </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Saved Dates List for Current Class -->
+          <div class="lg:col-span-1 border border-slate-200 rounded-xl p-3 bg-slate-50/60">
+            <div class="text-xs font-semibold text-slate-600 mb-2">
+              วันที่ที่บันทึกแล้วของห้องนี้
+            </div>
+            <div id="saved-dates-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
 
-    <!-- Modal 1: Add / Edit Student & Note -->
-    <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">เพิ่มรายชื่อ / หมายเหตุ</h3>
-                <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-600 p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <!-- Detailed Log of Selected History Date -->
+          <div class="lg:col-span-2 border border-slate-200 rounded-xl p-4 bg-white">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+              <div>
+                <div id="history-detail-title" class="font-bold text-slate-800">เลือกวันที่เพื่อดูรายละเอียด</div>
+                <div id="history-detail-summary" class="text-xs text-slate-500 mt-0.5"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="copyHistoryLineSummary()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600 hover:bg-green-700 text-white transition cursor-pointer">
+                  คัดลอกสรุปวันนี้
                 </button>
-            </div>
-            <div class="space-y-3">
-                <input type="hidden" id="editStudentId">
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">รหัสประจำตัวนักศึกษา</label>
-                    <input type="text" id="inputCode" placeholder="เช่น 69302010063" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-college-600">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">คำนำหน้า ชื่อ - นามสกุล</label>
-                    <input type="text" id="inputName" placeholder="เช่น นางสาวสมหญิง ใจดี" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-college-600">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-600 mb-1">หมายเหตุ (ถ้ามี)</label>
-                    <input type="text" id="inputNote" placeholder="เช่น พึ่งเข้าเรียน, มาสาย, ลาป่วย, ลากิจ" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-college-600">
-                    <!-- Quick Note Chips -->
-                    <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" onclick="setQuickNote('พึ่งเข้าเรียน')" class="px-2 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600">พึ่งเข้าเรียน</button>
-                        <button type="button" onclick="setQuickNote('มาสาย')" class="px-2 py-1 text-[11px] rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700">มาสาย</button>
-                        <button type="button" onclick="setQuickNote('ลาป่วย')" class="px-2 py-1 text-[11px] rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700">ลาป่วย</button>
-                        <button type="button" onclick="setQuickNote('ลากิจ')" class="px-2 py-1 text-[11px] rounded-md bg-purple-50 hover:bg-purple-100 text-purple-700">ลากิจ</button>
-                        <button type="button" onclick="setQuickNote('')" class="px-2 py-1 text-[11px] rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600">ล้างหมายเหตุ</button>
-                    </div>
-                </div>
-            </div>
-            <div class="flex items-center justify-between pt-2 gap-2">
-                <button id="deleteStudentBtn" onclick="deleteCurrentStudent()" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
-                    ลบรายชื่อนี้
+                <button onclick="deleteSelectedHistoryDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer">
+                  ลบข้อมูลวันนี้
                 </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button onclick="closeStudentModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">ยกเลิก</button>
-                    <button onclick="saveStudentModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-college-600 text-white hover:bg-college-700 shadow-sm transition">บันทึกข้อมูล</button>
-                </div>
+              </div>
             </div>
+            <div id="history-detail-content" class="space-y-3 text-sm">
+              <p class="text-slate-400 text-center py-8">ยังไม่มีข้อมูลที่เลือก</p>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <!-- Modal 2: Confirm Reset All -->
-    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-            </div>
-            <div>
-                <h3 class="text-base font-bold text-slate-800">ล้างการเช็คชื่อทั้งหมด?</h3>
-                <p class="text-xs text-slate-500 mt-1">เครื่องหมายถูกทั้งหมดจะถูกยกเลิกเพื่อเริ่มเช็คชื่อรอบใหม่ (รายชื่อนักศึกษายังอยู่ครบ)</p>
-            </div>
-            <div class="flex items-center gap-2 pt-1">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ยกเลิก</button>
-                <button onclick="executeResetAll()" class="flex-1 py-2.5 rounded-xl text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">ยืนยันล้างค่า</button>
-            </div>
+    <!-- PAGE 3: ROSTER MANAGEMENT -->
+    <section id="page-roster" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">จัดการรายชื่อของห้องที่เลือก</h2>
+            <p class="text-xs text-slate-500">แก้ไขชื่อ-นามสกุล เพิ่มคนใหม่ หรือนำเข้ารายชื่อแบบวางทีละบรรทัด (รูปแบบ: ชื่อ,นามสกุล,กลุ่ม)</p>
+          </div>
+          <button onclick="resetRoomRosterToDefault()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
+            คืนค่ารายชื่อเริ่มต้นของห้องนี้
+          </button>
         </div>
-    </div>
 
-    <!-- Modal 3: Random Student Picker -->
-    <div id="randomModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 relative overflow-hidden">
-            <button onclick="closeRandomModal()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 p-1">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
-                🎲 สุ่มชื่อจากผู้ที่เช็คชื่อแล้ว
-            </div>
-            <div class="py-6 px-3 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 min-h-[130px] flex flex-col items-center justify-center">
-                <p id="randomCode" class="text-xs font-mono text-indigo-500 mb-1">---</p>
-                <p id="randomName" class="text-xl font-bold text-slate-800">กดปุ่มด้านล่างเพื่อสุ่ม</p>
-            </div>
-            <button id="spinBtn" onclick="spinRandomStudent()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-sm shadow-md transition active:scale-95">
-                เริ่มสุ่มชื่อเลย!
-            </button>
+        <!-- Add Single Student -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <input type="text" id="new-first" placeholder="ชื่อจริง" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="new-last" placeholder="นามสกุล" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="new-group" placeholder="กลุ่มกิจกรรม (ถ้ามี)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <button onclick="addSingleStudent()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 px-3 transition cursor-pointer">
+            + เพิ่มรายชื่อ
+          </button>
         </div>
-    </div>
 
-    <!-- Modal 4: History Snapshots -->
-    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col max-h-[80vh]">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-base font-bold text-slate-800">ประวัติการบันทึกเช็คชื่อ</h3>
-                <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div id="historyList" class="py-3 overflow-y-auto space-y-2.5 flex-1">
-                <!-- Rendered via JS -->
-            </div>
+        <!-- Bulk Paste -->
+        <div class="mb-5">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">
+            วางรายชื่อหลายบรรทัดเพื่อเพิ่มต่อท้าย (1 บรรทัดต่อ 1 คน เช่น: สมชาย,ใจดี,ฟุตซอล)
+          </label>
+          <textarea id="bulk-paste-input" rows="3" placeholder="สมชาย,ใจดี,ฟุตซอล&#10;สมหญิง,รักเรียน,ขบวน" class="w-full rounded-xl border border-slate-300 p-3 text-sm mb-2"></textarea>
+          <button onclick="bulkAddStudents()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+            นำเข้ารายชื่อที่วาง
+          </button>
         </div>
-    </div>
 
-    <script>
-        // ข้อมูลรายชื่อนักศึกษาตั้งต้นทั้ง 22 คน ปวส.บัญชี 1/2 เทคนิคจันทบุรี
-        const DEFAULT_STUDENTS = [
-            { id: 1, code: "69302010041", name: "นางสาวกานต์รวี แก้วกันหา", checked: false, checkTime: "", note: "" },
-            { id: 2, code: "69302010042", name: "นางสาวขวัญจิรา บำรุงสวน", checked: false, checkTime: "", note: "" },
-            { id: 3, code: "69302010043", name: "นางสาวธัญชนก แสนประเสริฐ", checked: false, checkTime: "", note: "พึ่งเข้าเรียน" },
-            { id: 4, code: "69302010044", name: "นายธีรโชติ ชูภักดิ์", checked: false, checkTime: "", note: "" },
-            { id: 5, code: "69302010045", name: "นางสาวนิลัน วงพะจัน", checked: false, checkTime: "", note: "" },
-            { id: 6, code: "69302010046", name: "นางสาวเบญญาภา อิ่มวรรณ์", checked: false, checkTime: "", note: "" },
-            { id: 7, code: "69302010047", name: "นางสาวปภากร ใคร่ครวญ", checked: false, checkTime: "", note: "" },
-            { id: 8, code: "69302010048", name: "นางสาวปารมิตา ชมบุญ", checked: false, checkTime: "", note: "" },
-            { id: 9, code: "69302010049", name: "นางสาวพชรพลอย พิมพ์ภักดี", checked: false, checkTime: "", note: "" },
-            { id: 10, code: "69302010050", name: "นางสาวพรวรินท์ บุญผ่อง", checked: false, checkTime: "", note: "" },
-            { id: 11, code: "69302010051", name: "นางสาวรังสิมา ตองอ่อน", checked: false, checkTime: "", note: "" },
-            { id: 12, code: "69302010052", name: "นายรัชชานนท์ ราชโส", checked: false, checkTime: "", note: "" },
-            { id: 13, code: "69302010053", name: "นางสาววรรณภา มุสิกวรรณ", checked: false, checkTime: "", note: "" },
-            { id: 14, code: "69302010054", name: "นางสาววารินทร์ สุเมธวัน", checked: false, checkTime: "", note: "" },
-            { id: 15, code: "69302010055", name: "นางสาวศดานันท์ แซ่อึ้ง", checked: false, checkTime: "", note: "" },
-            { id: 16, code: "69302010056", name: "นายสิปปกรณ์ วิบูลศิลป์", checked: false, checkTime: "", note: "" },
-            { id: 17, code: "69302010057", name: "นางสาวสุริวัสสา บุญผ่อง", checked: false, checkTime: "", note: "" },
-            { id: 18, code: "69302010058", name: "นางสาวอรนิภา ศรีชัย", checked: false, checkTime: "", note: "" },
-            { id: 19, code: "69302010059", name: "นางสาวอรไพลิน กลิ่นขจร", checked: false, checkTime: "", note: "" },
-            { id: 20, code: "69302010060", name: "นางสาวอริสรา จันทสิทธิ์", checked: false, checkTime: "", note: "" },
-            { id: 21, code: "69302010061", name: "นางสาวอริสรา ศิริเกษ", checked: false, checkTime: "", note: "" },
-            { id: 22, code: "69302010062", name: "นายคณรงค์ พรมปัญญา", checked: false, checkTime: "", note: "" }
-        ];
+        <!-- Editable Roster Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+                <th class="py-2.5 px-3 w-16 text-center">เลขที่</th>
+                <th class="py-2.5 px-3">ชื่อ</th>
+                <th class="py-2.5 px-3">นามสกุล</th>
+                <th class="py-2.5 px-3">กลุ่ม</th>
+                <th class="py-2.5 px-3 text-center w-24">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
 
-        const STORAGE_KEY = 'ctc_acc_1_2_attendance_v1';
-        const HISTORY_KEY = 'ctc_acc_1_2_history_v1';
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
 
-        let students = [];
-        let currentFilter = 'all';
-        let searchQuery = '';
+  <script>
+    const DEFAULT_CLASSES = [
+      {
+        id: 'vc1-1-692020101',
+        level: 'ปวช.1/1',
+        groupLabel: 'กลุ่มรวม (รหัส 692020101)',
+        code: '692020101',
+        students: [
+          { first: 'กัญญารัตน์', last: 'ลือจันดา', group: 'วอลเลย์บอล' },
+          { first: 'กิริศรี', last: 'ศิริสว่าง', group: 'สีแทน' },
+          { first: 'จิรายุทธ', last: 'คงจันทร์', group: 'หนีดมือ' },
+          { first: 'ขมานันท์', last: 'มงคลสงวน', group: 'ฟุตซอล' },
+          { first: 'โชษิตา', last: 'ประสานวงษ์', group: 'สีแทน' },
+          { first: 'พิทยา', last: 'เกิดจันทร์', group: 'สีแทน' },
+          { first: 'ณัฐธิชา', last: 'วงศ์ศรี', group: '-' },
+          { first: 'ณัฐปภัสร์', last: 'มูลขุน', group: 'สีแทน' },
+          { first: 'ณัฐพร', last: 'เลิศสุข', group: 'สีแทน' },
+          { first: 'ณัฐรัฐ', last: 'ศรีแก้ว', group: 'สีแทน' },
+          { first: 'ธนาภา', last: 'คงเจริญ', group: 'สีแทน' },
+          { first: 'ธิดากานต์', last: 'ประสงค์ดี', group: 'ตะกร้อ' },
+          { first: 'ธนิดา', last: 'สิงห์น้อย', group: 'สีแทน' },
+          { first: 'นพเก้า', last: 'ดวงแก้ว', group: 'วอลเลย์บอล' },
+          { first: 'นารีรัตน์', last: 'กิตติอมกร', group: 'หนีดมือ' },
+          { first: 'นิชากานต์', last: 'เสมานารถ', group: 'หนีดมือ' },
+          { first: 'ปภัสร', last: 'แก้วสกุล', group: 'สีแทน' },
+          { first: 'ปุณยบุตร', last: 'ดวงใจ', group: 'หนีดมือ' },
+          { first: 'พรทิพา', last: 'นามตั้ง', group: 'สีแทน' },
+          { first: 'พรรณิภา', last: 'อำพันธ์', group: 'หนีดมือ' },
+          { first: 'พิมพ์นภา', last: 'บุตรสิทธิ์', group: 'สีแทน' },
+          { first: 'เพชรา', last: 'กอศิริวลานนท์', group: 'หนีดมือ' },
+          { first: 'ภัทรธิดา', last: 'โทดิเพล', group: 'สีแทน' },
+          { first: 'มิ่งกมล', last: 'เงินเต็ม', group: 'สีแทน' },
+          { first: 'รัญชรินทร์', last: 'ขุนทดเรืองโรจน์', group: 'ฟุตซอล' },
+          { first: 'จันทร์ทรี', last: 'เสียะ', group: 'หนีดมือ' },
+          { first: 'ลภัสรินทร์', last: 'ทองคำ', group: 'สีแทน' },
+          { first: 'ลลิตภัทร', last: 'ศรีราชบัวพัน', group: 'หนีดมือ' },
+          { first: 'วรพิชชา', last: 'ทองศรี', group: 'สีแทน' },
+          { first: 'วัลลภา', last: 'สุขสำราญ', group: 'สีแทน' },
+          { first: 'ศุภางค์', last: 'ชิตวิลัย', group: 'สีแทน' },
+          { first: 'สุกานดา', last: 'มีทรัพย์มั่น', group: 'วอลเลย์บอล' },
+          { first: 'สุชนา', last: 'ดาตฤทธิ์', group: 'สีแทน' },
+          { first: 'สุพัตรา', last: 'วงษ์น้อย', group: 'วอลเลย์บอล' },
+          { first: 'สุพิชญา', last: 'วงศ์ผุดผาด', group: '-' },
+          { first: 'วิชญนา', last: 'ปุลา', group: 'ตะกร้อ' }
+        ]
+      },
+      {
+        id: 'vc2-1-g1-682020101',
+        level: 'ปวช.2/1',
+        groupLabel: 'กลุ่ม 1 (รหัส 682020101)',
+        code: '682020101',
+        students: [
+          { first: 'กมลฉัตร', last: 'คะเซนทร์', group: '-' },
+          { first: 'ชาลิตา', last: 'เจริญ', group: '-' },
+          { first: 'วลินธร', last: 'พูลเกษ', group: '-' },
+          { first: 'ภาวิภัส', last: 'ศิริอนันต์', group: '-' },
+          { first: 'ปีใหม่', last: 'ทวีชาติ', group: '-' },
+          { first: 'พิยดา', last: 'ลออลิทธิกรรมย์', group: '-' },
+          { first: 'ภัทรณยา', last: 'ศรี', group: '-' },
+          { first: 'ภัทรยา', last: 'สุนทรสินธุ์', group: '-' },
+          { first: 'ลลนา', last: 'กิจสำเร็จ', group: '-' },
+          { first: 'วิริวรรณ', last: 'จันทร์', group: '-' },
+          { first: 'สุทธิดา', last: 'ขมภูวิเศษ', group: '-' },
+          { first: 'กวินภพ', last: 'ชุมนุมชาติ', group: '-' },
+          { first: 'ขวัญญา', last: 'พักเรือนดี', group: '-' },
+          { first: 'ดวงกมล', last: 'หงษ์พงษ์', group: '-' },
+          { first: 'ปณิตา', last: 'คงเปีย', group: '-' },
+          { first: 'พงษ์ธนวัฒน์', last: 'กมลรัตน์', group: '-' },
+          { first: 'ภัทรยา', last: 'ชะมิตร', group: '-' },
+          { first: 'สุรัตน์เกล้า', last: 'กิจเจริญชัย', group: '-' },
+          { first: 'กัญญาณัฐ', last: 'สร้อยจำปา', group: '-' },
+          { first: 'ชญานิน', last: 'สิงห์น้อย', group: '-' },
+          { first: 'การุย์', last: 'เวชวิริยะ', group: '-' },
+          { first: 'น้ำใส', last: 'เข็น', group: '-' },
+          { first: 'ปณิตตา', last: 'ปราบนอก', group: '-' },
+          { first: 'ภิญญาพัชญ์', last: 'เพ็ชรกุล', group: '-' },
+          { first: 'ภัทรวดี', last: 'ใจเกื้อ', group: '-' },
+          { first: 'มณีตา', last: 'ประกอบดี', group: '-' },
+          { first: 'โรชา', last: 'ยอดเพชร', group: '-' },
+          { first: 'จิดาภา', last: 'จันทร์ผล', group: '-' },
+          { first: 'ทิพย์ชา', last: 'อยู่รอด', group: '-' },
+          { first: 'ภัทรนันท์', last: 'นิเวศทองกฤษ', group: '-' },
+          { first: 'มินตรา', last: 'ทองขจร', group: '-' },
+          { first: 'เกวลิน', last: 'ขุมสิริ', group: '-' },
+          { first: 'ภัสวรรณ', last: 'แรกตั้ง', group: '-' },
+          { first: 'ศิริวรรณ', last: 'บุตรเสมียน', group: '-' },
+          { first: 'พิชญธัญญา', last: 'รักสะอาด', group: '-' }
+        ]
+      },
+      {
+        id: 'vc3-1-g1-672020101',
+        level: 'ปวช.3/1',
+        groupLabel: 'กลุ่ม 1 (รหัส 672020101)',
+        code: '672020101',
+        students: [
+          { first: 'กมลพร', last: 'อ้วนศิริ', group: 'วอลเลย์บอล' },
+          { first: 'เกวลิน', last: 'สมจิตร', group: 'ขบวนแต่งตัว' },
+          { first: 'ชนิดาภา', last: 'รัตมี', group: 'วอลเลย์บอล' },
+          { first: 'ญาณินดา', last: 'บำรุงเกาะ', group: 'วอลเลย์บอล' },
+          { first: 'ฐิตาภา', last: 'ทองเปลว', group: '-' },
+          { first: 'ณัฏฐณิชา', last: 'เพ็ชรคง', group: '-' },
+          { first: 'ณิชาภัทร', last: 'เสียมรัฐ', group: 'ขบวน' },
+          { first: 'ทิตยา', last: 'จันทรส', group: 'ขบวน' },
+          { first: 'ธิดาพร', last: 'สมออ่อน', group: '-' },
+          { first: 'นภัสวรรณ', last: 'พลทามูล', group: 'วอลเลย์บอล' },
+          { first: 'นวลหงษ์', last: 'ห่วงทรัพย์', group: '-' },
+          { first: 'ปรียาภรณ์', last: 'สุนธรรม', group: 'วอลเลย์บอล' },
+          { first: 'พรสวรรค์', last: 'หนูเรขา', group: 'หลีดแดนซ์' },
+          { first: 'พัฒน์นรี', last: 'ชนะมูล', group: 'วอลเลย์บอล' },
+          { first: 'พิมพ์วลัญช์', last: 'อรุณพรต', group: 'ขบวนแต่งตัว' },
+          { first: 'ละอองดาว', last: 'เคนคำ', group: '-' },
+          { first: 'วิชญาพร', last: 'ธัญญะโสม', group: 'ขบวน' },
+          { first: 'วิรดา', last: 'ข่อนกลิ่น', group: 'ฟุตซอล' },
+          { first: 'ศิริลักษณ์', last: 'ธาระจักร์', group: 'ฟุตซอล' },
+          { first: 'สุชญา', last: 'กิ่งพยอม', group: 'วอลเลย์บอล' },
+          { first: 'สุริยวิภา', last: 'สาระเกตุ', group: 'ขบวน' },
+          { first: 'อภิญญา', last: 'เพ็ญวงษ์', group: 'ขบวนแต่งตัว' },
+          { first: 'กฤตพจน์', last: 'ทิมพุดตม', group: 'ขบวนแต่งตัว' },
+          { first: 'จินดามณี', last: 'สังขนาค', group: '-' },
+          { first: 'ขามา', last: 'สุรวรรณกุล', group: '-' },
+          { first: 'ปาริดา', last: 'จันทนะนันท์', group: 'ฟุตซอล' }
+        ]
+      },
+      {
+        id: 'hvc1-1-g1-693020101',
+        level: 'ปวส.1/1',
+        groupLabel: 'กลุ่ม 1 (รหัส 693020101)',
+        code: '693020101',
+        students: [
+          { first: 'กวินทรา', last: 'ศรีวงษ์', group: '-' },
+          { first: 'จิรวัลย์', last: 'ช่างปรีชา', group: '-' },
+          { first: 'ขวัญนภา', last: 'ตะเพียนทอง', group: '-' },
+          { first: 'ญาณิสา', last: 'เจริญสุข', group: '-' },
+          { first: 'ญาณิตา', last: 'วงษ์นา', group: '-' },
+          { first: 'ฐิติมา', last: 'หอมกลิ่น', group: '-' },
+          { first: 'นภสร', last: 'ประมงกิจ', group: '-' },
+          { first: 'นภาพร', last: 'โพธิ์แสงดา', group: '-' },
+          { first: 'นันจิ', last: 'รุยะมณี', group: '-' },
+          { first: 'นันทิ...', last: 'พรหมเจริญ', group: '-' },
+          { first: 'พิมพ์ลดา', last: 'วงษ์นาจรัญ', group: '-' },
+          { first: 'เพ็ญจันทร์', last: 'บุญชื่น', group: '-' },
+          { first: 'ลัดดาวัลย์', last: 'พัฒน์เสมา', group: '-' },
+          { first: 'วรรณิชา', last: 'เจริญยิ่ง', group: '-' },
+          { first: 'วรัญญา', last: 'จิตรแน่', group: '-' },
+          { first: 'สายธาร', last: 'สนโภค', group: '-' },
+          { first: 'สุพัตรา', last: 'แก้วกองพันธ์', group: '-' },
+          { first: 'หทัยรัตน์', last: 'ชลสาคร', group: '-' },
+          { first: 'อารีญา', last: 'ต้นเที่ยง', group: '-' },
+          { first: 'ธีรพงษ์', last: 'วงศาลา', group: '-' }
+        ]
+      },
+      {
+        id: 'hvc1-1-g2-693020102',
+        level: 'ปวส.1/1',
+        groupLabel: 'กลุ่ม 2 (รหัส 693020102)',
+        code: '693020102',
+        students: [
+          { first: 'ลภัสวี', last: 'เขียนสันเทียะ', group: '-' },
+          { first: 'วลัยจันทร์', last: 'ผิวอินทร์', group: '-' },
+          { first: 'วิภาวี', last: 'นางแก้ว', group: '-' },
+          { first: 'ประกายกรณ์', last: 'เครือวัลย์', group: '-' },
+          { first: 'พรรณพร', last: 'สุขแสง', group: '-' },
+          { first: 'พิมพ์มาดา', last: 'บุญไทย', group: '-' },
+          { first: 'มนัสนันท์', last: 'หนองบัว', group: '-' },
+          { first: 'สุธินี', last: 'สะสมสิน', group: '-' },
+          { first: 'หนึ่งฤทัย', last: 'ธนบุญเรือง', group: '-' },
+          { first: 'อนุวัฒน์', last: 'แก้วสถิต', group: '-' },
+          { first: 'อารีรัตน์', last: 'ทรัพย์ไพศาล', group: '-' }
+        ]
+      },
+      {
+        id: 'hvc1-2-693020103',
+        level: 'ปวส.1/2',
+        groupLabel: 'กลุ่มรวม (รหัส 693020103)',
+        code: '693020103',
+        students: [
+          { first: 'กานต์วีร์', last: 'แก้วกันหา', group: '-' },
+          { first: 'ขวัญจิรา', last: 'บำรุงสวน', group: '-' },
+          { first: 'ชัญชนก', last: 'แสนประเสริฐ', group: '-' },
+          { first: 'ธีรโชติ', last: 'ภูภักดี', group: '-' },
+          { first: 'นิรัน', last: 'วงพะจัน', group: '-' },
+          { first: 'เบญญาภา', last: 'อิ่มวรรณ', group: '-' },
+          { first: 'ปภากร', last: 'ใคร่ครวญ', group: '-' },
+          { first: 'ปารมิตา', last: 'ชมบุญ', group: '-' },
+          { first: 'พรพรพลอย', last: 'พิมพ์ภักดี', group: '-' },
+          { first: 'พรวรินทร์', last: 'บุญผ่อง', group: '-' },
+          { first: 'รังสิมา', last: 'ตองอ่อน', group: '-' },
+          { first: 'รัชชานนท์', last: 'ราชโล', group: '-' },
+          { first: 'วรรณกาน', last: 'มุลิกรรณ', group: '-' },
+          { first: 'วารินทร์', last: 'สุเมธวัน', group: '-' },
+          { first: 'ศตานันท์', last: 'แซ่อึ้ง', group: '-' },
+          { first: 'สิปปกรณ์', last: 'วิบูลศิลป์', group: '-' },
+          { first: 'สุริรัสสา', last: 'บุญผ่อง', group: '-' },
+          { first: 'อรณิกา', last: 'ศรีชัย', group: '-' },
+          { first: 'อรไพลิน', last: 'กลิ่นขจร', group: '-' },
+          { first: 'อริสรา', last: 'จันทสิทธิ์', group: '-' },
+          { first: 'อริสรา', last: 'ศิริเกษ', group: '-' },
+          { first: 'ณเดชน์', last: 'พรมปัญญา', group: '-' }
+        ]
+      }
+    ];
 
-        // ฟังก์ชันดึงวันที่ปัจจุบันรูปแบบไทย (เช่น 1 ธ.ค. 2569)
-        function getThaiDateString() {
-            const now = new Date();
-            const thaiMonths = [
-                "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
-                "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
-            ];
-            const day = now.getDate();
-            const month = thaiMonths[now.getMonth()];
-            const year = now.getFullYear() + 543;
-            return `${day} ${month} ${year}`;
+    const STORAGE_ROSTERS_KEY = 'acc_chan_rosters_v1';
+    const STORAGE_LOGS_KEY = 'acc_chan_daily_logs_v1';
+
+    let rosters = loadRosters();
+    let dailyLogs = loadLogs();
+    let currentClassId = rosters[0].id;
+    let selectedHistoryDate = null;
+
+    function getTodayISO() {
+      const now = new Date();
+      const offsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now - offsetMs).toISOString().slice(0, 10);
+    }
+
+    function loadRosters() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ROSTERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CLASSES));
+    }
 
-        // ฟังก์ชันดึงเวลาปัจจุบัน HH:MM
-        function getCurrentTimeString() {
-            const now = new Date();
-            return now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        }
+    function saveRosters() {
+      localStorage.setItem(STORAGE_ROSTERS_KEY, JSON.stringify(rosters));
+    }
 
-        // โหลดข้อมูลจาก LocalStorage หรือใช้ค่าเริ่มต้น
-        function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    students = parsed.students || JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
-                    document.getElementById('subjectInput').value = parsed.subject || '';
-                    document.getElementById('dateInput').value = parsed.date || getThaiDateString();
-                } else {
-                    students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
-                    document.getElementById('dateInput').value = getThaiDateString();
-                }
-            } catch (e) {
-                students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
-                document.getElementById('dateInput').value = getThaiDateString();
-            }
-        }
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOGS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
 
-        // บันทึกข้อมูลลง LocalStorage อัตโนมัติ
-        function saveState() {
-            try {
-                const payload = {
-                    students: students,
-                    subject: document.getElementById('subjectInput').value,
-                    date: document.getElementById('dateInput').value
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {
-                console.error("Save error:", e);
-            }
-        }
+    function saveLogs() {
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(dailyLogs));
+    }
 
-        // อัปเดตตัวเลขสรุปผลและ Progress Bar
-        function updateSummary() {
-            const total = students.length;
-            const present = students.filter(s => s.checked).length;
-            const absent = total - present;
-            const percent = total > 0 ? Math.round((present / total) * 100) : 0;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
 
-            document.getElementById('totalCount').textContent = total;
-            document.getElementById('presentCount').textContent = present;
-            document.getElementById('absentCount').textContent = absent;
-            document.getElementById('presentPercent').textContent = `${percent}%`;
-            document.getElementById('progressBar').style.width = `${percent}%`;
-        }
+    function getCurrentClass() {
+      return rosters.find((c) => c.id === currentClassId) || rosters[0];
+    }
 
-        // แสดงผลรายการนักศึกษา
-        function renderList() {
-            const listEl = document.getElementById('studentList');
-            const emptyEl = document.getElementById('emptyState');
-            listEl.innerHTML = '';
+    function getSelectedDate() {
+      return document.getElementById('selected-date').value || getTodayISO();
+    }
 
-            const filtered = students.filter((student) => {
-                const matchesFilter = 
-                    currentFilter === 'all' ||
-                    (currentFilter === 'present' && student.checked) ||
-                    (currentFilter === 'absent' && !student.checked);
-                
-                const q = searchQuery.toLowerCase().trim();
-                const matchesSearch = !q || 
-                    student.name.toLowerCase().includes(q) || 
-                    student.code.includes(q) ||
-                    (student.note && student.note.toLowerCase().includes(q));
+    function ensureDayLog(classId, dateStr) {
+      if (!dailyLogs[classId]) dailyLogs[classId] = {};
+      if (!dailyLogs[classId][dateStr]) dailyLogs[classId][dateStr] = {};
+      return dailyLogs[classId][dateStr];
+    }
 
-                return matchesFilter && matchesSearch;
-            });
+    function renderClassTabs() {
+      const container = document.getElementById('class-tabs');
+      container.innerHTML = '';
+      rosters.forEach((cls) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+          cls.id === currentClassId ? 'tab-active' : 'tab-inactive'
+        }`;
+        btn.textContent = `${cls.level} · ${cls.groupLabel} (${cls.students.length})`;
+        btn.onclick = () => {
+          currentClassId = cls.id;
+          selectedHistoryDate = null;
+          renderClassTabs();
+          onDateOrClassChange();
+        };
+        container.appendChild(btn);
+      });
+    }
 
-            if (filtered.length === 0) {
-                emptyEl.classList.remove('hidden');
-            } else {
-                emptyEl.classList.add('hidden');
-            }
+    function onDateOrClassChange() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      document.getElementById('current-room-label').textContent = `${cls.level} ${cls.groupLabel}`;
+      document.getElementById('current-date-label').textContent = dateStr;
+      renderCheckList();
+      renderHistoryView();
+      renderRosterTable();
+    }
 
-            filtered.forEach((student) => {
-                const originalIndex = students.findIndex(s => s.id === student.id) + 1;
-                const card = document.createElement('div');
-                
-                // สไตล์การ์ดเปลี่ยนสีตามสถานะการเช็คชื่อ
-                const cardClasses = student.checked
-                    ? 'bg-emerald-50/60 border-emerald-300 shadow-xs'
-                    : 'bg-white border-slate-200/90 hover:border-college-300';
+    function setStudentStatus(index, status) {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const dayLog = ensureDayLog(cls.id, dateStr);
+      const current = dayLog[index] || { status: '', note: '' };
+      dayLog[index] = {
+        status: current.status === status ? '' : status,
+        note: current.note || ''
+      };
+      saveLogs();
+      renderCheckList();
+      renderHistoryView();
+    }
 
-                card.className = `group relative rounded-2xl border p-3.5 transition-all duration-150 cursor-pointer select-none flex items-center justify-between gap-3 ${cardClasses}`;
-                card.onclick = (e) => {
-                    // ป้องกันการติ๊กซ้อนเมื่อกดปุ่มแก้ไขหมายเหตุ
-                    if (e.target.closest('.edit-note-btn')) return;
-                    toggleCheck(student.id);
-                };
+    function setStudentNote(index, noteVal) {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const dayLog = ensureDayLog(cls.id, dateStr);
+      const current = dayLog[index] || { status: '', note: '' };
+      dayLog[index] = {
+        status: current.status || '',
+        note: noteVal
+      };
+      saveLogs();
+      renderHistoryView();
+    }
 
-                card.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                        <!-- Custom Checkbox -->
-                        <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
-                            student.checked 
-                            ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 check-pop' 
-                            : 'bg-slate-100 border-2 border-slate-300 text-transparent group-hover:border-college-500'
-                        }">
-                            <svg class="w-4 h-4 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                            </svg>
-                        </div>
+    function markAllPresent() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const dayLog = ensureDayLog(cls.id, dateStr);
+      cls.students.forEach((_, idx) => {
+        dayLog[idx] = { status: 'present', note: dayLog[idx]?.note || '' };
+      });
+      saveLogs();
+      renderCheckList();
+      renderHistoryView();
+      showToast('ทำเครื่องหมาย "มาเรียน" ทั้งหมดแล้ว');
+    }
 
-                        <!-- Student Info -->
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md ${student.checked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-                                    #${originalIndex}
-                                </span>
-                                <span class="text-xs font-mono text-slate-500 tracking-wide">${student.code}</span>
-                                ${student.checked && student.checkTime ? `
-                                    <span class="text-[11px] text-emerald-600 font-medium bg-emerald-100/70 px-1.5 py-0.5 rounded">
-                                        เช็ค ${student.checkTime} น.
-                                    </span>
-                                ` : ''}
-                            </div>
-                            <p class="text-sm sm:text-base font-semibold mt-0.5 truncate ${student.checked ? 'text-emerald-950' : 'text-slate-800'}">
-                                ${student.name}
-                            </p>
-                            ${student.note ? `
-                                <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100/80 text-amber-800 text-[11px] font-medium">
-                                    <span>📌 ${student.note}</span>
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
+    function clearAllStatus() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      if (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) {
+        delete dailyLogs[cls.id][dateStr];
+        saveLogs();
+      }
+      renderCheckList();
+      renderHistoryView();
+      showToast('ล้างสถานะของวันนี้แล้ว');
+    }
 
-                    <!-- Edit / Note Button -->
-                    <button type="button" onclick="openEditStudentModal(${student.id})" title="แก้ไขข้อมูล / เพิ่มหมายเหตุ" 
-                        class="edit-note-btn p-2 rounded-xl text-slate-400 hover:text-college-600 hover:bg-slate-100 transition shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-                        </svg>
-                    </button>
-                `;
+    function pickRandomStudent() {
+      const cls = getCurrentClass();
+      if (!cls.students.length) return;
+      const idx = Math.floor(Math.random() * cls.students.length);
+      const s = cls.students[idx];
+      showToast(`สุ่มได้เลขที่ ${idx + 1}: ${s.first} ${s.last}`);
+    }
 
-                listEl.appendChild(card);
-            });
+    function renderCheckList() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
-            updateSummary();
-        }
+      let present = 0, late = 0, leave = 0, absentOrUnchecked = 0;
+      cls.students.forEach((_, idx) => {
+        const st = dayLog[idx]?.status || '';
+        if (st === 'present') present++;
+        else if (st === 'late') late++;
+        else if (st === 'leave') leave++;
+        else absentOrUnchecked++;
+      });
 
-        // สลับสถานะการเช็คชื่อรายบุคคล
-        function toggleCheck(id) {
-            const idx = students.findIndex(s => s.id === id);
-            if (idx !== -1) {
-                students[idx].checked = !students[idx].checked;
-                students[idx].checkTime = students[idx].checked ? getCurrentTimeString() : "";
-                saveState();
-                renderList();
-            }
-        }
+      document.getElementById('stat-total').textContent = cls.students.length;
+      document.getElementById('stat-present').textContent = present;
+      document.getElementById('stat-late').textContent = late;
+      document.getElementById('stat-leave').textContent = leave;
+      document.getElementById('stat-absent').textContent = absentOrUnchecked;
 
-        // ติ๊กเช็คชื่อทั้งหมด
-        function checkAll() {
-            const time = getCurrentTimeString();
-            students.forEach(s => {
-                if (!s.checked) {
-                    s.checked = true;
-                    s.checkTime = time;
-                }
-            });
-            saveState();
-            renderList();
-            showToast('เช็คชื่อครบทุกคนแล้ว (' + students.length + ' คน)');
-        }
+      const tbody = document.getElementById('student-tbody');
+      tbody.innerHTML = '';
 
-        // เปิด/ปิด Modal ยืนยันการล้างค่า
-        function confirmResetAll() {
-            document.getElementById('resetModal').classList.remove('hidden');
-        }
-        function closeResetModal() {
-            document.getElementById('resetModal').classList.add('hidden');
-        }
-        function executeResetAll() {
-            students.forEach(s => {
-                s.checked = false;
-                s.checkTime = "";
-            });
-            saveState();
-            renderList();
-            closeResetModal();
-            showToast('ล้างการเช็คชื่อเรียบร้อยแล้ว');
-        }
+      cls.students.forEach((student, idx) => {
+        const fullName = `${student.first} ${student.last}`.trim();
+        const groupText = student.group || '-';
+        const matchText = `${idx + 1} ${fullName} ${groupText}`.toLowerCase();
+        if (query && !matchText.includes(query)) return;
 
-        // ตัวกรองและค้นหา
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('bg-college-600', 'text-white', 'shadow-sm');
-                btn.classList.add('bg-slate-100', 'text-slate-600');
-            });
-            const activeBtn = document.getElementById(`filter-${filter}`);
-            activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
-            activeBtn.classList.add('bg-college-600', 'text-white', 'shadow-sm');
-            renderList();
-        }
+        const record = dayLog[idx] || { status: '', note: '' };
+        const st = record.status || '';
 
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            const clearBtn = document.getElementById('clearSearchBtn');
-            if (searchQuery.length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-            renderList();
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(fullName)}</td>
+          <td class="py-2.5 px-3 hidden md:table-cell text-xs text-slate-500">${escapeHtml(groupText)}</td>
+          <td class="py-2.5 px-3">
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button type="button" onclick="setStudentStatus(${idx}, 'present')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  st === 'present'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'
+                }">มา</button>
+              <button type="button" onclick="setStudentStatus(${idx}, 'late')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  st === 'late'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'
+                }">สาย</button>
+              <button type="button" onclick="setStudentStatus(${idx}, 'leave')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  st === 'leave'
+                    ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                    : 'bg-white text-sky-700 border-sky-300 hover:bg-sky-50'
+                }">ลา</button>
+              <button type="button" onclick="setStudentStatus(${idx}, 'absent')"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                  st === 'absent'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                    : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50'
+                }">ขาด</button>
+            </div>
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${escapeAttr(record.note || '')}"
+              onchange="setStudentNote(${idx}, this.value)"
+              placeholder="หมายเหตุ..."
+              class="w-full rounded-lg border border-slate-200 focus:border-blue-400 px-2.5 py-1 text-xs text-slate-700 focus:outline-none" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function buildSummaryTextFor(cls, dateStr) {
+      const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
+      const presentList = [], lateList = [], leaveList = [], absentList = [], uncheckedList = [];
+
+      cls.students.forEach((s, i) => {
+        const rec = dayLog[i] || { status: '', note: '' };
+        const label = `${i + 1}. ${s.first} ${s.last}${rec.note ? ` (${rec.note})` : ''}`;
+        if (rec.status === 'present') presentList.push(label);
+        else if (rec.status === 'late') lateList.push(label);
+        else if (rec.status === 'leave') leaveList.push(label);
+        else if (rec.status === 'absent') absentList.push(label);
+        else uncheckedList.push(label);
+      });
+
+      return [
+        `📋 สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
+        `📅 วันที่: ${dateStr}`,
+        `👥 ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
+        lateList.length ? `
+⏰ สาย (${lateList.length}):
+` + lateList.join('
+') : '',
+        leaveList.length ? `
+📝 ลา (${leaveList.length}):
+` + leaveList.join('
+') : '',
+        absentList.length ? `
+❌ ขาด (${absentList.length}):
+` + absentList.join('
+') : '',
+        uncheckedList.length ? `
+⏳ ยังไม่ระบุ (${uncheckedList.length}):
+` + uncheckedList.join('
+') : ''
+      ].filter(Boolean).join('
+');
+    }
+
+    function copyLineSummary() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const text = buildSummaryTextFor(cls, dateStr);
+      navigator.clipboard.writeText(text).then(() => showToast('คัดลอกสรุปส่ง LINE แล้ว'));
+    }
+
+    function copyHistoryLineSummary() {
+      if (!selectedHistoryDate) {
+        showToast('กรุณาเลือกวันที่จากรายการด้านซ้ายก่อน');
+        return;
+      }
+      const cls = getCurrentClass();
+      const text = buildSummaryTextFor(cls, selectedHistoryDate);
+      navigator.clipboard.writeText(text).then(() => showToast(`คัดลอกสรุปวันที่ ${selectedHistoryDate} แล้ว`));
+    }
+
+    function statusLabelThai(st) {
+      if (st === 'present') return 'มา';
+      if (st === 'late') return 'สาย';
+      if (st === 'leave') return 'ลา';
+      if (st === 'absent') return 'ขาด';
+      return 'ยังไม่ระบุ';
+    }
+
+    function downloadCSV(filename, rows) {
+      const csvContent = '﻿' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentCSV() {
+      const cls = getCurrentClass();
+      const dateStr = getSelectedDate();
+      const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
+      const rows = [['วันที่', 'ระดับชั้น', 'กลุ่มเรียน', 'เลขที่', 'ชื่อ', 'นามสกุล', 'กลุ่มกิจกรรม', 'สถานะ', 'หมายเหตุ']];
+      cls.students.forEach((s, idx) => {
+        const rec = dayLog[idx] || { status: '', note: '' };
+        rows.push([dateStr, cls.level, cls.groupLabel, idx + 1, s.first, s.last, s.group || '-', statusLabelThai(rec.status), rec.note || '']);
+      });
+      downloadCSV(`เช็คชื่อ_${cls.level}_${cls.code}_${dateStr}.csv`, rows);
+      showToast('ดาวน์โหลดไฟล์ CSV ของวันนี้แล้ว');
+    }
+
+    function exportAllHistoryCSV() {
+      const rows = [['วันที่', 'ระดับชั้น', 'กลุ่มเรียน', 'รหัสกลุ่ม', 'เลขที่', 'ชื่อ', 'นามสกุล', 'สถานะ', 'หมายเหตุ']];
+      let count = 0;
+      rosters.forEach((cls) => {
+        const classDates = Object.keys(dailyLogs[cls.id] || {}).sort();
+        classDates.forEach((d) => {
+          const dayLog = dailyLogs[cls.id][d] || {};
+          cls.students.forEach((s, idx) => {
+            const rec = dayLog[idx] || { status: '', note: '' };
+            rows.push([d, cls.level, cls.groupLabel, cls.code, idx + 1, s.first, s.last, statusLabelThai(rec.status), rec.note || '']);
+            count++;
+          });
+        });
+      });
+      if (!count) {
+        showToast('ยังไม่มีประวัติการเช็คชื่อที่บันทึกไว้');
+        return;
+      }
+      downloadCSV(`ประวัติเช็คชื่อทั้งหมด_${getTodayISO()}.csv`, rows);
+      showToast('ส่งออกประวัติทั้งหมดเป็นไฟล์ CSV แล้ว');
+    }
+
+    function renderHistoryView() {
+      const cls = getCurrentClass();
+      const classDatesMap = dailyLogs[cls.id] || {};
+      const dates = Object.keys(classDatesMap).sort().reverse();
+
+      const listEl = document.getElementById('saved-dates-list');
+      listEl.innerHTML = '';
+
+      if (!dates.length) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 py-6 text-center">ยังไม่มีวันที่บันทึกไว้สำหรับห้องนี้</div>';
+        document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel}`;
+        document.getElementById('history-detail-summary').textContent = 'ยังไม่มีข้อมูลย้อนหลัง';
+        document.getElementById('history-detail-content').innerHTML = '<p class="text-slate-400 text-center py-8">ลองเช็คชื่อในหน้า "เช็คชื่อวันนี้" แล้วกลับมาดูที่นี่ครับ</p>';
+        selectedHistoryDate = null;
+        return;
+      }
+
+      if (!selectedHistoryDate || !classDatesMap[selectedHistoryDate]) {
+        selectedHistoryDate = dates[0];
+      }
+
+      dates.forEach((d) => {
+        const dayLog = classDatesMap[d] || {};
+        let p = 0, l = 0, lv = 0, ab = 0;
+        cls.students.forEach((_, i) => {
+          const st = dayLog[i]?.status;
+          if (st === 'present') p++;
+          else if (st === 'late') l++;
+          else if (st === 'leave') lv++;
+          else if (st === 'absent') ab++;
         });
 
-        function clearSearch() {
-            searchQuery = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('clearSearchBtn').classList.add('hidden');
-            renderList();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${
+          d === selectedHistoryDate
+            ? 'bg-blue-50 border-blue-400 text-blue-900'
+            : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+        }`;
+        btn.innerHTML = `
+          <div class="font-semibold text-xs sm:text-sm">${d}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">มา ${p} · สาย ${l} · ลา ${lv} · ขาด ${ab}</div>
+        `;
+        btn.onclick = () => {
+          selectedHistoryDate = d;
+          renderHistoryView();
+        };
+        listEl.appendChild(btn);
+      });
+
+      const activeLog = classDatesMap[selectedHistoryDate] || {};
+      const groups = { present: [], late: [], leave: [], absent: [], none: [] };
+      cls.students.forEach((s, i) => {
+        const rec = activeLog[i] || { status: '', note: '' };
+        const item = { num: i + 1, name: `${s.first} ${s.last}`, note: rec.note || '' };
+        if (groups[rec.status]) groups[rec.status].push(item);
+        else groups.none.push(item);
+      });
+
+      document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel} — วันที่ ${selectedHistoryDate}`;
+      document.getElementById('history-detail-summary').textContent =
+        `ทั้งหมด ${cls.students.length} คน | มา ${groups.present.length} | สาย ${groups.late.length} | ลา ${groups.leave.length} | ขาด ${groups.absent.length} | ยังไม่ระบุ ${groups.none.length}`;
+
+      const renderGroupBlock = (title, badgeClass, arr) => {
+        if (!arr.length) return `<div class="text-xs text-slate-400">${title}: ไม่มี</div>`;
+        const pills = arr.map((x) =>
+          `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-medium ${badgeClass} mr-1.5 mb-1.5">${x.num}. ${escapeHtml(x.name)}${x.note ? ` (${escapeHtml(x.note)})` : ''}</span>`
+        ).join('');
+        return `<div><div class="text-xs font-semibold text-slate-600 mb-1.5">${title} (${arr.length} คน)</div><div>${pills}</div></div>`;
+      };
+
+      document.getElementById('history-detail-content').innerHTML = [
+        renderGroupBlock('สาย', 'bg-amber-100 text-amber-800', groups.late),
+        renderGroupBlock('ลา', 'bg-sky-100 text-sky-800', groups.leave),
+        renderGroupBlock('ขาด', 'bg-rose-100 text-rose-800', groups.absent),
+        renderGroupBlock('ยังไม่ระบุ', 'bg-slate-100 text-slate-700', groups.none),
+        renderGroupBlock('มาเรียน', 'bg-emerald-100 text-emerald-800', groups.present)
+      ].join('');
+    }
+
+    function deleteSelectedHistoryDate() {
+      if (!selectedHistoryDate) return;
+      const cls = getCurrentClass();
+      if (dailyLogs[cls.id] && dailyLogs[cls.id][selectedHistoryDate]) {
+        delete dailyLogs[cls.id][selectedHistoryDate];
+        saveLogs();
+        showToast(`ลบข้อมูลวันที่ ${selectedHistoryDate} แล้ว`);
+        selectedHistoryDate = null;
+        renderCheckList();
+        renderHistoryView();
+      }
+    }
+
+    function renderRosterTable() {
+      const cls = getCurrentClass();
+      const tbody = document.getElementById('roster-tbody');
+      tbody.innerHTML = '';
+
+      cls.students.forEach((s, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.first)}" onchange="updateStudentField(${idx}, 'first', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.last)}" onchange="updateStudentField(${idx}, 'last', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.group || '-')}" onchange="updateStudentField(${idx}, 'group', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="removeStudent(${idx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">ลบ</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateStudentField(idx, field, val) {
+      const cls = getCurrentClass();
+      if (!cls.students[idx]) return;
+      cls.students[idx][field] = val.trim();
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      showToast('บันทึกรายชื่อแล้ว');
+    }
+
+    function addSingleStudent() {
+      const first = document.getElementById('new-first').value.trim();
+      const last = document.getElementById('new-last').value.trim();
+      const group = document.getElementById('new-group').value.trim() || '-';
+      if (!first && !last) {
+        showToast('กรุณากรอกชื่อหรือนามสกุลก่อน');
+        return;
+      }
+      const cls = getCurrentClass();
+      cls.students.push({ first, last, group });
+      saveRosters();
+      document.getElementById('new-first').value = '';
+      document.getElementById('new-last').value = '';
+      document.getElementById('new-group').value = '';
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('เพิ่มรายชื่อใหม่แล้ว');
+    }
+
+    function bulkAddStudents() {
+      const raw = document.getElementById('bulk-paste-input').value || '';
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('ยังไม่มีข้อความรายชื่อที่วาง');
+        return;
+      }
+      const cls = getCurrentClass();
+      lines.forEach((line) => {
+        const parts = line.split(/[,|\t]+/).map((p) => p.trim());
+        const first = parts[0] || '';
+        const last = parts[1] || '';
+        const group = parts[2] || '-';
+        if (first || last) cls.students.push({ first, last, group });
+      });
+      saveRosters();
+      document.getElementById('bulk-paste-input').value = '';
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast(`เพิ่มรายชื่อ ${lines.length} คนแล้ว`);
+    }
+
+    function removeStudent(idx) {
+      const cls = getCurrentClass();
+      cls.students.splice(idx, 1);
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('ลบรายชื่อแล้ว');
+    }
+
+    function resetRoomRosterToDefault() {
+      const def = DEFAULT_CLASSES.find((c) => c.id === currentClassId);
+      if (!def) return;
+      const idx = rosters.findIndex((c) => c.id === currentClassId);
+      rosters[idx] = JSON.parse(JSON.stringify(def));
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('คืนค่ารายชื่อเริ่มต้นเรียบร้อย');
+    }
+
+    function switchPage(page) {
+      ['check', 'history', 'roster'].forEach((p) => {
+        document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
+        const navBtn = document.getElementById(`nav-${p}`);
+        if (p === page) {
+          navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer';
+        } else {
+          navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer';
         }
+      });
+      if (page === 'history') renderHistoryView();
+      if (page === 'roster') renderRosterTable();
+    }
 
-        // บันทึกเมื่อเปลี่ยนชื่อวิชาหรือวันที่
-        document.getElementById('subjectInput').addEventListener('input', saveState);
-        document.getElementById('dateInput').addEventListener('input', saveState);
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-        // Modal เพิ่ม / แก้ไขรายชื่อและหมายเหตุ
-        function openAddStudentModal() {
-            document.getElementById('modalTitle').textContent = 'เพิ่มรายชื่อผู้เข้าร่วมใหม่';
-            document.getElementById('editStudentId').value = '';
-            document.getElementById('inputCode').value = '';
-            document.getElementById('inputName').value = '';
-            document.getElementById('inputNote').value = '';
-            document.getElementById('deleteStudentBtn').classList.add('hidden');
-            document.getElementById('studentModal').classList.remove('hidden');
-        }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
 
-        function openEditStudentModal(id) {
-            const student = students.find(s => s.id === id);
-            if (!student) return;
-            document.getElementById('modalTitle').textContent = 'แก้ไขข้อมูล / หมายเหตุ';
-            document.getElementById('editStudentId').value = student.id;
-            document.getElementById('inputCode').value = student.code;
-            document.getElementById('inputName').value = student.name;
-            document.getElementById('inputNote').value = student.note || '';
-            document.getElementById('deleteStudentBtn').classList.remove('hidden');
-            document.getElementById('studentModal').classList.remove('hidden');
-        }
-
-        function closeStudentModal() {
-            document.getElementById('studentModal').classList.add('hidden');
-        }
-
-        function setQuickNote(text) {
-            document.getElementById('inputNote').value = text;
-        }
-
-        function saveStudentModal() {
-            const idVal = document.getElementById('editStudentId').value;
-            const codeVal = document.getElementById('inputCode').value.trim() || '-';
-            const nameVal = document.getElementById('inputName').value.trim();
-            const noteVal = document.getElementById('inputNote').value.trim();
-
-            if (!nameVal) {
-                showToast('กรุณากรอกชื่อ - นามสกุล', '⚠️');
-                return;
-            }
-
-            if (idVal) {
-                const idx = students.findIndex(s => s.id == idVal);
-                if (idx !== -1) {
-                    students[idx].code = codeVal;
-                    students[idx].name = nameVal;
-                    students[idx].note = noteVal;
-                }
-                showToast('บันทึกการแก้ไขแล้ว');
-            } else {
-                const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
-                students.push({
-                    id: newId,
-                    code: codeVal,
-                    name: nameVal,
-                    checked: true,
-                    checkTime: getCurrentTimeString(),
-                    note: noteVal
-                });
-                showToast('เพิ่มรายชื่อเรียบร้อย');
-            }
-
-            saveState();
-            renderList();
-            closeStudentModal();
-        }
-
-        function deleteCurrentStudent() {
-            const idVal = document.getElementById('editStudentId').value;
-            if (!idVal) return;
-            students = students.filter(s => s.id != idVal);
-            saveState();
-            renderList();
-            closeStudentModal();
-            showToast('ลบรายชื่อเรียบร้อยแล้ว');
-        }
-
-        // ฟีเจอร์คัดลอกสรุปส่ง LINE
-        function copySummaryForLine() {
-            const subject = document.getElementById('subjectInput').value.trim() || 'เช็คชื่อเข้าเรียน / กิจกรรม';
-            const date = document.getElementById('dateInput').value.trim() || getThaiDateString();
-            const total = students.length;
-            const presentList = students.filter(s => s.checked);
-            const absentList = students.filter(s => !s.checked);
-
-            let text = `📋 สรุปการเช็คชื่อ\n`;
-            text += `🏫 ห้อง: ปวส.บัญชี 1/2 เทคนิคจันทบุรี\n`;
-            text += `📚 เรื่อง: ${subject}\n`;
-            text += `📅 วันที่: ${date}\n`;
-            text += `━━━━━━━━━━━━━━\n`;
-            text += `👥 ทั้งหมด: ${total} คน\n`;
-            text += `✅ มาเรียน: ${presentList.length} คน\n`;
-            text += `❌ ยังไม่เช็ค/ขาด: ${absentList.length} คน\n`;
-            text += `━━━━━━━━━━━━━━\n`;
-
-            if (absentList.length > 0) {
-                text += `\n⚠️ รายชื่อที่ยังไม่เช็ค (${absentList.length} คน):\n`;
-                absentList.forEach((s, idx) => {
-                    const noteStr = s.note ? ` (${s.note})` : '';
-                    text += `${idx + 1}. ${s.name}${noteStr}\n`;
-                });
-            } else {
-                text += `\n🎉 มาครบทุกคน 100%!\n`;
-            }
-
-            // Copy to clipboard using textarea fallback for iframe compatibility
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = text;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            try {
-                document.execCommand('copy');
-                showToast('คัดลอกสรุปแล้ว! พร้อมวางส่งใน LINE');
-            } catch (err) {
-                showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่', '⚠️');
-            }
-            document.body.removeChild(tempTextArea);
-        }
-
-        // ฟีเจอร์ดาวน์โหลดไฟล์ Excel (.csv รองรับภาษาไทย 100%)
-        function exportToCSV() {
-            const subject = document.getElementById('subjectInput').value.trim() || 'เช็คชื่อ';
-            const date = document.getElementById('dateInput').value.trim() || getThaiDateString();
-
-            let csvContent = "\uFEFF"; // UTF-8 BOM สำหรับเปิดใน Excel ภาษาไทยไม่เพี้ยน
-            csvContent += `"ปวส.บัญชี 1/2 เทคนิคจันทบุรี - ${subject} (${date})"\n`;
-            csvContent += `"ลำดับ","รหัสประจำตัว","ชื่อ - นามสกุล","สถานะ","เวลาเช็คชื่อ","หมายเหตุ"\n`;
-
-            students.forEach((s, index) => {
-                const status = s.checked ? "มา" : "ขาด/ยังไม่เช็ค";
-                const time = s.checkTime || "-";
-                const note = s.note || "";
-                csvContent += `"${index + 1}","${s.code}","${s.name}","${status}","${time}","${note}"\n`;
-            });
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `เช็คชื่อ_ปวสบัญชี1-2_${date.replace(/\s+/g, '_')}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast('ดาวน์โหลดไฟล์ Excel (.csv) เรียบร้อย');
-        }
-
-        // ฟีเจอร์สุ่มชื่อผู้โชคดี / ตอบคำถาม
-        function openRandomModal() {
-            document.getElementById('randomCode').textContent = '---';
-            document.getElementById('randomName').textContent = 'กดปุ่มด้านล่างเพื่อสุ่ม';
-            document.getElementById('randomModal').classList.remove('hidden');
-        }
-        function closeRandomModal() {
-            document.getElementById('randomModal').classList.add('hidden');
-        }
-        function spinRandomStudent() {
-            const pool = students.filter(s => s.checked);
-            const targetPool = pool.length > 0 ? pool : students; // ถ้ายังไม่มีใครเช็คชื่อ ให้สุ่มจากทั้งหมด
-            
-            if (targetPool.length === 0) return;
-
-            const btn = document.getElementById('spinBtn');
-            btn.disabled = true;
-            btn.textContent = 'กำลังสุ่ม...';
-
-            let count = 0;
-            const maxSpins = 18;
-            const interval = setInterval(() => {
-                const rand = targetPool[Math.floor(Math.random() * targetPool.length)];
-                document.getElementById('randomCode').textContent = rand.code;
-                document.getElementById('randomName').textContent = rand.name;
-                count++;
-                if (count >= maxSpins) {
-                    clearInterval(interval);
-                    btn.disabled = false;
-                    btn.textContent = 'สุ่มอีกครั้ง';
-                    document.getElementById('randomName').classList.add('check-pop');
-                    setTimeout(() => document.getElementById('randomName').classList.remove('check-pop'), 300);
-                }
-            }, 65);
-        }
-
-        // ฟีเจอร์บันทึกและดูประวัติย้อนหลัง
-        function saveSessionSnapshot() {
-            const subject = document.getElementById('subjectInput').value.trim() || 'ไม่ระบุชื่อวิชา/กิจกรรม';
-            const date = document.getElementById('dateInput').value.trim() || getThaiDateString();
-            const presentCount = students.filter(s => s.checked).length;
-
-            const snapshot = {
-                id: Date.now(),
-                subject,
-                date,
-                savedAt: getCurrentTimeString(),
-                presentCount,
-                totalCount: students.length,
-                students: JSON.parse(JSON.stringify(students))
-            };
-
-            let history = [];
-            try {
-                history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-            } catch (e) { history = []; }
-
-            history.unshift(snapshot);
-            if (history.length > 20) history.pop(); // เก็บสูงสุด 20 รายการล่าสุด
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-            showToast('บันทึกประวัติรอบนี้เรียบร้อยแล้ว');
-        }
-
-        function openHistoryModal() {
-            const listEl = document.getElementById('historyList');
-            let history = [];
-            try {
-                history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-            } catch (e) { history = []; }
-
-            if (history.length === 0) {
-                listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">ยังไม่มีประวัติที่บันทึกไว้<br>กดปุ่ม "บันทึกประวัติ" ด้านล่างเพื่อเก็บข้อมูลแต่ละคาบ</p>`;
-            } else {
-                listEl.innerHTML = history.map(item => `
-                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold text-slate-800 truncate">${item.subject}</p>
-                            <p class="text-xs text-slate-500">${item.date} • บันทึกเวลา ${item.savedAt} น.</p>
-                            <span class="inline-block mt-1 text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">
-                                มา ${item.presentCount}/${item.totalCount} คน
-                            </span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="restoreHistory(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-college-600 text-white text-xs font-medium hover:bg-college-700">
-                                โหลดดู
-                            </button>
-                            <button onclick="deleteHistory(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            document.getElementById('historyModal').classList.remove('hidden');
-        }
-
-        function closeHistoryModal() {
-            document.getElementById('historyModal').classList.add('hidden');
-        }
-
-        function restoreHistory(id) {
-            let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-            const found = history.find(h => h.id === id);
-            if (found) {
-                students = found.students;
-                document.getElementById('subjectInput').value = found.subject;
-                document.getElementById('dateInput').value = found.date;
-                saveState();
-                renderList();
-                closeHistoryModal();
-                showToast('โหลดข้อมูลประวัติเรียบร้อย');
-            }
-        }
-
-        function deleteHistory(id) {
-            let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-            history = history.filter(h => h.id !== id);
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-            openHistoryModal();
-        }
-
-        // Toast Notification Helper
-        let toastTimeout;
-        function showToast(msg, icon = '✓') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
-            document.getElementById('toastIcon').textContent = icon;
-            
-            toast.classList.remove('opacity-0', '-translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', '-translate-y-2');
-            }, 2500);
-        }
-
-        // Initialize App
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            renderList();
-        });
-    </script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('selected-date').value = getTodayISO();
+      renderClassTabs();
+      onDateOrClassChange();
+    });
+  </script>
 </body>
 </html>
