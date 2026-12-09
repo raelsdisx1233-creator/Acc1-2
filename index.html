@@ -358,7 +358,16 @@
           { first: 'พัฒน์นรี', last: 'ชนะมูล', group: 'วอลเลย์บอล' },
           { first: 'พิมพ์วลัญช์', last: 'อรุณพรต', group: 'ขบวนแต่งตัว' },
           { first: 'ละอองดาว', last: 'เคนคำ', group: '-' },
-         { first: 'ปาริดา', last: 'จันทนะนันท์', group: 'ฟุตซอล' }
+          { first: 'วิชญาพร', last: 'ธัญญะโสม', group: 'ขบวน' },
+          { first: 'วิรดา', last: 'ข่อนกลิ่น', group: 'ฟุตซอล' },
+          { first: 'ศิริลักษณ์', last: 'ธาระจักร์', group: 'ฟุตซอล' },
+          { first: 'สุชญา', last: 'กิ่งพยอม', group: 'วอลเลย์บอล' },
+          { first: 'สุริยวิภา', last: 'สาระเกตุ', group: 'ขบวน' },
+          { first: 'อภิญญา', last: 'เพ็ญวงษ์', group: 'ขบวนแต่งตัว' },
+          { first: 'กฤตพจน์', last: 'ทิมพุดตม', group: 'ขบวนแต่งตัว' },
+          { first: 'จินดามณี', last: 'สังขนาค', group: '-' },
+          { first: 'ขามา', last: 'สุรวรรณกุล', group: '-' },
+          { first: 'ปาริดา', last: 'จันทนะนันท์', group: 'ฟุตซอล' }
         ]
       },
       {
@@ -440,8 +449,8 @@
       }
     ];
 
-    const STORAGE_ROSTERS_KEY = 'acc_chan_rosters_v1';
-    const STORAGE_LOGS_KEY = 'acc_chan_daily_logs_v1';
+    const STORAGE_ROSTERS_KEY = 'acc_chan_rosters_v2';
+    const STORAGE_LOGS_KEY = 'acc_chan_daily_logs_v2';
 
     let rosters = loadRosters();
     let dailyLogs = loadLogs();
@@ -483,6 +492,7 @@
 
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
@@ -494,7 +504,8 @@
     }
 
     function getSelectedDate() {
-      return document.getElementById('selected-date').value || getTodayISO();
+      const input = document.getElementById('selected-date');
+      return (input && input.value) ? input.value : getTodayISO();
     }
 
     function ensureDayLog(classId, dateStr) {
@@ -505,6 +516,7 @@
 
     function renderClassTabs() {
       const container = document.getElementById('class-tabs');
+      if (!container) return;
       container.innerHTML = '';
       rosters.forEach((cls) => {
         const btn = document.createElement('button');
@@ -526,8 +538,10 @@
     function onDateOrClassChange() {
       const cls = getCurrentClass();
       const dateStr = getSelectedDate();
-      document.getElementById('current-room-label').textContent = `${cls.level} ${cls.groupLabel}`;
-      document.getElementById('current-date-label').textContent = dateStr;
+      const roomEl = document.getElementById('current-room-label');
+      const dateEl = document.getElementById('current-date-label');
+      if (roomEl) roomEl.textContent = `${cls.level} ${cls.groupLabel}`;
+      if (dateEl) dateEl.textContent = dateStr;
       renderCheckList();
       renderHistoryView();
       renderRosterTable();
@@ -597,7 +611,8 @@
       const cls = getCurrentClass();
       const dateStr = getSelectedDate();
       const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
-      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const searchEl = document.getElementById('search-input');
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
 
       let present = 0, late = 0, leave = 0, absentOrUnchecked = 0;
       cls.students.forEach((_, idx) => {
@@ -608,13 +623,18 @@
         else absentOrUnchecked++;
       });
 
-      document.getElementById('stat-total').textContent = cls.students.length;
-      document.getElementById('stat-present').textContent = present;
-      document.getElementById('stat-late').textContent = late;
-      document.getElementById('stat-leave').textContent = leave;
-      document.getElementById('stat-absent').textContent = absentOrUnchecked;
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setText('stat-total', cls.students.length);
+      setText('stat-present', present);
+      setText('stat-late', late);
+      setText('stat-leave', leave);
+      setText('stat-absent', absentOrUnchecked);
 
       const tbody = document.getElementById('student-tbody');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
       cls.students.forEach((student, idx) => {
@@ -687,14 +707,27 @@
       });
 
       return [
-        ` สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
-        ` วันที่: ${dateStr}`,
-        ` ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
-        lateList.length ? `\n⏰ สาย (${lateList.length}):\n` + lateList.join('\n') : '',
-        leaveList.length ? `\n ลา (${leaveList.length}):\n` + leaveList.join('\n') : '',
-        absentList.length ? `\n❌ ขาด (${absentList.length}):\n` + absentList.join('\n') : '',
-        uncheckedList.length ? `\n⏳ ยังไม่ระบุ (${uncheckedList.length}):\n` + uncheckedList.join('\n') : ''
-      ].filter(Boolean).join('\n');
+        `📋 สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
+        `📅 วันที่: ${dateStr}`,
+        `👥 ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
+        lateList.length ? `
+⏰ สาย (${lateList.length}):
+` + lateList.join('
+') : '',
+        leaveList.length ? `
+📝 ลา (${leaveList.length}):
+` + leaveList.join('
+') : '',
+        absentList.length ? `
+❌ ขาด (${absentList.length}):
+` + absentList.join('
+') : '',
+        uncheckedList.length ? `
+⏳ ยังไม่ระบุ (${uncheckedList.length}):
+` + uncheckedList.join('
+') : ''
+      ].filter(Boolean).join('
+');
     }
 
     function copyLineSummary() {
@@ -723,7 +756,8 @@
     }
 
     function downloadCSV(filename, rows) {
-      const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csvContent = '﻿' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('
+');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -774,13 +808,17 @@
       const dates = Object.keys(classDatesMap).sort().reverse();
 
       const listEl = document.getElementById('saved-dates-list');
+      const titleEl = document.getElementById('history-detail-title');
+      const sumEl = document.getElementById('history-detail-summary');
+      const contentEl = document.getElementById('history-detail-content');
+      if (!listEl || !titleEl || !sumEl || !contentEl) return;
       listEl.innerHTML = '';
 
       if (!dates.length) {
         listEl.innerHTML = '<div class="text-xs text-slate-400 py-6 text-center">ยังไม่มีวันที่บันทึกไว้สำหรับห้องนี้</div>';
-        document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel}`;
-        document.getElementById('history-detail-summary').textContent = 'ยังไม่มีข้อมูลย้อนหลัง';
-        document.getElementById('history-detail-content').innerHTML = '<p class="text-slate-400 text-center py-8">ลองเช็คชื่อในหน้า "เช็คชื่อวันนี้" แล้วกลับมาดูที่นี่ครับ</p>';
+        titleEl.textContent = `${cls.level} ${cls.groupLabel}`;
+        sumEl.textContent = 'ยังไม่มีข้อมูลย้อนหลัง';
+        contentEl.innerHTML = '<p class="text-slate-400 text-center py-8">ลองเช็คชื่อในหน้า "เช็คชื่อวันนี้" แล้วกลับมาดูที่นี่ครับ</p>';
         selectedHistoryDate = null;
         return;
       }
@@ -827,5 +865,190 @@
         else groups.none.push(item);
       });
 
-      document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel} — วันที่ ${selectedHistoryDate}
-   
+      titleEl.textContent = `${cls.level} ${cls.groupLabel} — วันที่ ${selectedHistoryDate}`;
+      sumEl.textContent =
+        `ทั้งหมด ${cls.students.length} คน | มา ${groups.present.length} | สาย ${groups.late.length} | ลา ${groups.leave.length} | ขาด ${groups.absent.length} | ยังไม่ระบุ ${groups.none.length}`;
+
+      const renderGroupBlock = (title, badgeClass, arr) => {
+        if (!arr.length) return `<div class="text-xs text-slate-400">${title}: ไม่มี</div>`;
+        const pills = arr.map((x) =>
+          `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-medium ${badgeClass} mr-1.5 mb-1.5">${x.num}. ${escapeHtml(x.name)}${x.note ? ` (${escapeHtml(x.note)})` : ''}</span>`
+        ).join('');
+        return `<div><div class="text-xs font-semibold text-slate-600 mb-1.5">${title} (${arr.length} คน)</div><div>${pills}</div></div>`;
+      };
+
+      contentEl.innerHTML = [
+        renderGroupBlock('สาย', 'bg-amber-100 text-amber-800', groups.late),
+        renderGroupBlock('ลา', 'bg-sky-100 text-sky-800', groups.leave),
+        renderGroupBlock('ขาด', 'bg-rose-100 text-rose-800', groups.absent),
+        renderGroupBlock('ยังไม่ระบุ', 'bg-slate-100 text-slate-700', groups.none),
+        renderGroupBlock('มาเรียน', 'bg-emerald-100 text-emerald-800', groups.present)
+      ].join('');
+    }
+
+    function deleteSelectedHistoryDate() {
+      if (!selectedHistoryDate) return;
+      const cls = getCurrentClass();
+      if (dailyLogs[cls.id] && dailyLogs[cls.id][selectedHistoryDate]) {
+        delete dailyLogs[cls.id][selectedHistoryDate];
+        saveLogs();
+        showToast(`ลบข้อมูลวันที่ ${selectedHistoryDate} แล้ว`);
+        selectedHistoryDate = null;
+        renderCheckList();
+        renderHistoryView();
+      }
+    }
+
+    function renderRosterTable() {
+      const cls = getCurrentClass();
+      const tbody = document.getElementById('roster-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      cls.students.forEach((s, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.first)}" onchange="updateStudentField(${idx}, 'first', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.last)}" onchange="updateStudentField(${idx}, 'last', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3">
+            <input type="text" value="${escapeAttr(s.group || '-')}" onchange="updateStudentField(${idx}, 'group', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
+          </td>
+          <td class="py-2 px-3 text-center">
+            <button type="button" onclick="removeStudent(${idx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">ลบ</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateStudentField(idx, field, val) {
+      const cls = getCurrentClass();
+      if (!cls.students[idx]) return;
+      cls.students[idx][field] = val.trim();
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      showToast('บันทึกรายชื่อแล้ว');
+    }
+
+    function addSingleStudent() {
+      const firstEl = document.getElementById('new-first');
+      const lastEl = document.getElementById('new-last');
+      const groupEl = document.getElementById('new-group');
+      const first = (firstEl ? firstEl.value : '').trim();
+      const last = (lastEl ? lastEl.value : '').trim();
+      const group = (groupEl ? groupEl.value : '').trim() || '-';
+      if (!first && !last) {
+        showToast('กรุณากรอกชื่อหรือนามสกุลก่อน');
+        return;
+      }
+      const cls = getCurrentClass();
+      cls.students.push({ first, last, group });
+      saveRosters();
+      if (firstEl) firstEl.value = '';
+      if (lastEl) lastEl.value = '';
+      if (groupEl) groupEl.value = '';
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('เพิ่มรายชื่อใหม่แล้ว');
+    }
+
+    function bulkAddStudents() {
+      const bulkEl = document.getElementById('bulk-paste-input');
+      const raw = bulkEl ? bulkEl.value : '';
+      const lines = raw.split(/?
+/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('ยังไม่มีข้อความรายชื่อที่วาง');
+        return;
+      }
+      const cls = getCurrentClass();
+      lines.forEach((line) => {
+        const parts = line.split(/[,|	]+/).map((p) => p.trim());
+        const first = parts[0] || '';
+        const last = parts[1] || '';
+        const group = parts[2] || '-';
+        if (first || last) cls.students.push({ first, last, group });
+      });
+      saveRosters();
+      if (bulkEl) bulkEl.value = '';
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast(`เพิ่มรายชื่อ ${lines.length} คนแล้ว`);
+    }
+
+    function removeStudent(idx) {
+      const cls = getCurrentClass();
+      cls.students.splice(idx, 1);
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('ลบรายชื่อแล้ว');
+    }
+
+    function resetRoomRosterToDefault() {
+      const def = DEFAULT_CLASSES.find((c) => c.id === currentClassId);
+      if (!def) return;
+      const idx = rosters.findIndex((c) => c.id === currentClassId);
+      rosters[idx] = JSON.parse(JSON.stringify(def));
+      saveRosters();
+      renderClassTabs();
+      renderCheckList();
+      renderRosterTable();
+      showToast('คืนค่ารายชื่อเริ่มต้นเรียบร้อย');
+    }
+
+    function switchPage(page) {
+      ['check', 'history', 'roster'].forEach((p) => {
+        const pageEl = document.getElementById(`page-${p}`);
+        if (pageEl) pageEl.classList.toggle('hidden', p !== page);
+        const navBtn = document.getElementById(`nav-${p}`);
+        if (navBtn) {
+          if (p === page) {
+            navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer';
+          } else {
+            navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer';
+          }
+        }
+      });
+      if (page === 'history') renderHistoryView();
+      if (page === 'roster') renderRosterTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function initApp() {
+      const dateEl = document.getElementById('selected-date');
+      if (dateEl && !dateEl.value) {
+        dateEl.value = getTodayISO();
+      }
+      renderClassTabs();
+      onDateOrClassChange();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
