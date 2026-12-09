@@ -449,8 +449,8 @@
       }
     ];
 
-    const STORAGE_ROSTERS_KEY = 'acc_chan_rosters_v2';
-    const STORAGE_LOGS_KEY = 'acc_chan_daily_logs_v2';
+    const STORAGE_ROSTERS_KEY = 'acc_chan_rosters_v3';
+    const STORAGE_LOGS_KEY = 'acc_chan_daily_logs_v3';
 
     let rosters = loadRosters();
     let dailyLogs = loadLogs();
@@ -710,24 +710,11 @@
         `📋 สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
         `📅 วันที่: ${dateStr}`,
         `👥 ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
-        lateList.length ? `
-⏰ สาย (${lateList.length}):
-` + lateList.join('
-') : '',
-        leaveList.length ? `
-📝 ลา (${leaveList.length}):
-` + leaveList.join('
-') : '',
-        absentList.length ? `
-❌ ขาด (${absentList.length}):
-` + absentList.join('
-') : '',
-        uncheckedList.length ? `
-⏳ ยังไม่ระบุ (${uncheckedList.length}):
-` + uncheckedList.join('
-') : ''
-      ].filter(Boolean).join('
-');
+        lateList.length ? `\n⏰ สาย (${lateList.length}):\n` + lateList.join('\n') : '',
+        leaveList.length ? `\n📝 ลา (${leaveList.length}):\n` + leaveList.join('\n') : '',
+        absentList.length ? `\n❌ ขาด (${absentList.length}):\n` + absentList.join('\n') : '',
+        uncheckedList.length ? `\n⏳ ยังไม่ระบุ (${uncheckedList.length}):\n` + uncheckedList.join('\n') : ''
+      ].filter(Boolean).join('\n');
     }
 
     function copyLineSummary() {
@@ -756,8 +743,7 @@
     }
 
     function downloadCSV(filename, rows) {
-      const csvContent = '﻿' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -962,15 +948,14 @@
     function bulkAddStudents() {
       const bulkEl = document.getElementById('bulk-paste-input');
       const raw = bulkEl ? bulkEl.value : '';
-      const lines = raw.split(/?
-/).map((l) => l.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (!lines.length) {
         showToast('ยังไม่มีข้อความรายชื่อที่วาง');
         return;
       }
       const cls = getCurrentClass();
       lines.forEach((line) => {
-        const parts = line.split(/[,|	]+/).map((p) => p.trim());
+        const parts = line.split(/[,|\t]+/).map((p) => p.trim());
         const first = parts[0] || '';
         const last = parts[1] || '';
         const group = parts[2] || '-';
