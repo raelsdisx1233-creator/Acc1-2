@@ -31,7 +31,6 @@
 </head>
 <body class="text-slate-800 pb-16">
   <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-5">
-    <!-- Header -->
     <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white rounded-2xl p-5 sm:p-6 shadow-lg mb-5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -46,20 +45,19 @@
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="switchPage('check')" id="nav-check" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer">
+          <button type="button" onclick="switchPage('check')" id="nav-check" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer">
             เช็คชื่อวันนี้
           </button>
-          <button onclick="switchPage('history')" id="nav-history" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+          <button type="button" onclick="switchPage('history')" id="nav-history" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
             ประวัติย้อนหลัง
           </button>
-          <button onclick="switchPage('roster')" id="nav-roster" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+          <button type="button" onclick="switchPage('roster')" id="nav-roster" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
             จัดการรายชื่อ
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Class / Group Selector & Date Bar -->
     <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 mb-5">
       <div class="mb-3">
         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
@@ -82,22 +80,20 @@
           <input type="text" id="search-input" oninput="renderCheckList()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div class="flex flex-wrap gap-2 sm:justify-end">
-          <button onclick="markAllPresent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+          <button type="button" onclick="markAllPresent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
             มาทั้งหมด
           </button>
-          <button onclick="clearAllStatus()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer">
+          <button type="button" onclick="clearAllStatus()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer">
             ล้างสถานะวันนี้
           </button>
-          <button onclick="pickRandomStudent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+          <button type="button" onclick="pickRandomStudent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
             สุ่มชื่อ
           </button>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 1: DAILY CHECK-IN -->
     <main id="page-check">
-      <!-- Real-time Summary Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
           <div class="text-xs text-slate-500">ทั้งหมดในห้อง</div>
@@ -121,7 +117,6 @@
         </div>
       </div>
 
-      <!-- Action Toolbar -->
       <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="text-sm font-medium text-slate-700">
           กำลังเช็คชื่อ: <span id="current-room-label" class="font-bold text-blue-700"></span>
@@ -129,16 +124,15 @@
           วันที่: <span id="current-date-label" class="font-semibold text-slate-800"></span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="copyLineSummary()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-green-600 hover:bg-green-700 text-white shadow-sm transition cursor-pointer">
+          <button type="button" onclick="copyLineSummary()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-green-600 hover:bg-green-700 text-white shadow-sm transition cursor-pointer">
             คัดลอกสรุปส่ง LINE
           </button>
-          <button onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">
+          <button type="button" onclick="exportCurrentCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer">
             ดาวน์โหลด CSV วันนี้
           </button>
         </div>
       </div>
 
-      <!-- Student Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -157,7 +151,6 @@
       </div>
     </main>
 
-    <!-- PAGE 2: DETAILED HISTORY -->
     <section id="page-history" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
@@ -166,14 +159,13 @@
             <p class="text-xs text-slate-500">เลือกดูวันที่ที่บันทึกไว้ของห้องปัจจุบัน หรือดูสรุปทุกวันที่บันทึกในเครื่อง</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportAllHistoryCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
+            <button type="button" onclick="exportAllHistoryCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
               ส่งออกประวัติทั้งหมด (CSV)
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Saved Dates List for Current Class -->
           <div class="lg:col-span-1 border border-slate-200 rounded-xl p-3 bg-slate-50/60">
             <div class="text-xs font-semibold text-slate-600 mb-2">
               วันที่ที่บันทึกแล้วของห้องนี้
@@ -181,7 +173,6 @@
             <div id="saved-dates-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Detailed Log of Selected History Date -->
           <div class="lg:col-span-2 border border-slate-200 rounded-xl p-4 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
               <div>
@@ -189,10 +180,10 @@
                 <div id="history-detail-summary" class="text-xs text-slate-500 mt-0.5"></div>
               </div>
               <div class="flex gap-2">
-                <button onclick="copyHistoryLineSummary()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600 hover:bg-green-700 text-white transition cursor-pointer">
+                <button type="button" onclick="copyHistoryLineSummary()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-600 hover:bg-green-700 text-white transition cursor-pointer">
                   คัดลอกสรุปวันนี้
                 </button>
-                <button onclick="deleteSelectedHistoryDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer">
+                <button type="button" onclick="deleteSelectedHistoryDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer">
                   ลบข้อมูลวันนี้
                 </button>
               </div>
@@ -205,7 +196,6 @@
       </div>
     </section>
 
-    <!-- PAGE 3: ROSTER MANAGEMENT -->
     <section id="page-roster" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -213,33 +203,30 @@
             <h2 class="text-lg font-bold text-slate-800">จัดการรายชื่อของห้องที่เลือก</h2>
             <p class="text-xs text-slate-500">แก้ไขชื่อ-นามสกุล เพิ่มคนใหม่ หรือนำเข้ารายชื่อแบบวางทีละบรรทัด (รูปแบบ: ชื่อ,นามสกุล,กลุ่ม)</p>
           </div>
-          <button onclick="resetRoomRosterToDefault()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
+          <button type="button" onclick="resetRoomRosterToDefault()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
             คืนค่ารายชื่อเริ่มต้นของห้องนี้
           </button>
         </div>
 
-        <!-- Add Single Student -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
           <input type="text" id="new-first" placeholder="ชื่อจริง" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           <input type="text" id="new-last" placeholder="นามสกุล" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           <input type="text" id="new-group" placeholder="กลุ่มกิจกรรม (ถ้ามี)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <button onclick="addSingleStudent()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 px-3 transition cursor-pointer">
+          <button type="button" onclick="addSingleStudent()" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 px-3 transition cursor-pointer">
             + เพิ่มรายชื่อ
           </button>
         </div>
 
-        <!-- Bulk Paste -->
         <div class="mb-5">
           <label class="block text-xs font-semibold text-slate-600 mb-1">
             วางรายชื่อหลายบรรทัดเพื่อเพิ่มต่อท้าย (1 บรรทัดต่อ 1 คน เช่น: สมชาย,ใจดี,ฟุตซอล)
           </label>
           <textarea id="bulk-paste-input" rows="3" placeholder="สมชาย,ใจดี,ฟุตซอล&#10;สมหญิง,รักเรียน,ขบวน" class="w-full rounded-xl border border-slate-300 p-3 text-sm mb-2"></textarea>
-          <button onclick="bulkAddStudents()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+          <button type="button" onclick="bulkAddStudents()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
             นำเข้ารายชื่อที่วาง
           </button>
         </div>
 
-        <!-- Editable Roster Table -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -258,7 +245,6 @@
     </section>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
 
   <script>
@@ -372,16 +358,7 @@
           { first: 'พัฒน์นรี', last: 'ชนะมูล', group: 'วอลเลย์บอล' },
           { first: 'พิมพ์วลัญช์', last: 'อรุณพรต', group: 'ขบวนแต่งตัว' },
           { first: 'ละอองดาว', last: 'เคนคำ', group: '-' },
-          { first: 'วิชญาพร', last: 'ธัญญะโสม', group: 'ขบวน' },
-          { first: 'วิรดา', last: 'ข่อนกลิ่น', group: 'ฟุตซอล' },
-          { first: 'ศิริลักษณ์', last: 'ธาระจักร์', group: 'ฟุตซอล' },
-          { first: 'สุชญา', last: 'กิ่งพยอม', group: 'วอลเลย์บอล' },
-          { first: 'สุริยวิภา', last: 'สาระเกตุ', group: 'ขบวน' },
-          { first: 'อภิญญา', last: 'เพ็ญวงษ์', group: 'ขบวนแต่งตัว' },
-          { first: 'กฤตพจน์', last: 'ทิมพุดตม', group: 'ขบวนแต่งตัว' },
-          { first: 'จินดามณี', last: 'สังขนาค', group: '-' },
-          { first: 'ขามา', last: 'สุรวรรณกุล', group: '-' },
-          { first: 'ปาริดา', last: 'จันทนะนันท์', group: 'ฟุตซอล' }
+         { first: 'ปาริดา', last: 'จันทนะนันท์', group: 'ฟุตซอล' }
         ]
       },
       {
@@ -710,27 +687,14 @@
       });
 
       return [
-        `📋 สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
-        `📅 วันที่: ${dateStr}`,
-        `👥 ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
-        lateList.length ? `
-⏰ สาย (${lateList.length}):
-` + lateList.join('
-') : '',
-        leaveList.length ? `
-📝 ลา (${leaveList.length}):
-` + leaveList.join('
-') : '',
-        absentList.length ? `
-❌ ขาด (${absentList.length}):
-` + absentList.join('
-') : '',
-        uncheckedList.length ? `
-⏳ ยังไม่ระบุ (${uncheckedList.length}):
-` + uncheckedList.join('
-') : ''
-      ].filter(Boolean).join('
-');
+        ` สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
+        ` วันที่: ${dateStr}`,
+        ` ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
+        lateList.length ? `\n⏰ สาย (${lateList.length}):\n` + lateList.join('\n') : '',
+        leaveList.length ? `\n ลา (${leaveList.length}):\n` + leaveList.join('\n') : '',
+        absentList.length ? `\n❌ ขาด (${absentList.length}):\n` + absentList.join('\n') : '',
+        uncheckedList.length ? `\n⏳ ยังไม่ระบุ (${uncheckedList.length}):\n` + uncheckedList.join('\n') : ''
+      ].filter(Boolean).join('\n');
     }
 
     function copyLineSummary() {
@@ -759,8 +723,7 @@
     }
 
     function downloadCSV(filename, rows) {
-      const csvContent = '﻿' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
+      const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -864,172 +827,5 @@
         else groups.none.push(item);
       });
 
-      document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel} — วันที่ ${selectedHistoryDate}`;
-      document.getElementById('history-detail-summary').textContent =
-        `ทั้งหมด ${cls.students.length} คน | มา ${groups.present.length} | สาย ${groups.late.length} | ลา ${groups.leave.length} | ขาด ${groups.absent.length} | ยังไม่ระบุ ${groups.none.length}`;
-
-      const renderGroupBlock = (title, badgeClass, arr) => {
-        if (!arr.length) return `<div class="text-xs text-slate-400">${title}: ไม่มี</div>`;
-        const pills = arr.map((x) =>
-          `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-medium ${badgeClass} mr-1.5 mb-1.5">${x.num}. ${escapeHtml(x.name)}${x.note ? ` (${escapeHtml(x.note)})` : ''}</span>`
-        ).join('');
-        return `<div><div class="text-xs font-semibold text-slate-600 mb-1.5">${title} (${arr.length} คน)</div><div>${pills}</div></div>`;
-      };
-
-      document.getElementById('history-detail-content').innerHTML = [
-        renderGroupBlock('สาย', 'bg-amber-100 text-amber-800', groups.late),
-        renderGroupBlock('ลา', 'bg-sky-100 text-sky-800', groups.leave),
-        renderGroupBlock('ขาด', 'bg-rose-100 text-rose-800', groups.absent),
-        renderGroupBlock('ยังไม่ระบุ', 'bg-slate-100 text-slate-700', groups.none),
-        renderGroupBlock('มาเรียน', 'bg-emerald-100 text-emerald-800', groups.present)
-      ].join('');
-    }
-
-    function deleteSelectedHistoryDate() {
-      if (!selectedHistoryDate) return;
-      const cls = getCurrentClass();
-      if (dailyLogs[cls.id] && dailyLogs[cls.id][selectedHistoryDate]) {
-        delete dailyLogs[cls.id][selectedHistoryDate];
-        saveLogs();
-        showToast(`ลบข้อมูลวันที่ ${selectedHistoryDate} แล้ว`);
-        selectedHistoryDate = null;
-        renderCheckList();
-        renderHistoryView();
-      }
-    }
-
-    function renderRosterTable() {
-      const cls = getCurrentClass();
-      const tbody = document.getElementById('roster-tbody');
-      tbody.innerHTML = '';
-
-      cls.students.forEach((s, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
-          <td class="py-2 px-3">
-            <input type="text" value="${escapeAttr(s.first)}" onchange="updateStudentField(${idx}, 'first', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
-          </td>
-          <td class="py-2 px-3">
-            <input type="text" value="${escapeAttr(s.last)}" onchange="updateStudentField(${idx}, 'last', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
-          </td>
-          <td class="py-2 px-3">
-            <input type="text" value="${escapeAttr(s.group || '-')}" onchange="updateStudentField(${idx}, 'group', this.value)" class="w-full rounded border border-slate-200 px-2 py-1 text-xs" />
-          </td>
-          <td class="py-2 px-3 text-center">
-            <button type="button" onclick="removeStudent(${idx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">ลบ</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function updateStudentField(idx, field, val) {
-      const cls = getCurrentClass();
-      if (!cls.students[idx]) return;
-      cls.students[idx][field] = val.trim();
-      saveRosters();
-      renderClassTabs();
-      renderCheckList();
-      showToast('บันทึกรายชื่อแล้ว');
-    }
-
-    function addSingleStudent() {
-      const first = document.getElementById('new-first').value.trim();
-      const last = document.getElementById('new-last').value.trim();
-      const group = document.getElementById('new-group').value.trim() || '-';
-      if (!first && !last) {
-        showToast('กรุณากรอกชื่อหรือนามสกุลก่อน');
-        return;
-      }
-      const cls = getCurrentClass();
-      cls.students.push({ first, last, group });
-      saveRosters();
-      document.getElementById('new-first').value = '';
-      document.getElementById('new-last').value = '';
-      document.getElementById('new-group').value = '';
-      renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
-      showToast('เพิ่มรายชื่อใหม่แล้ว');
-    }
-
-    function bulkAddStudents() {
-      const raw = document.getElementById('bulk-paste-input').value || '';
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (!lines.length) {
-        showToast('ยังไม่มีข้อความรายชื่อที่วาง');
-        return;
-      }
-      const cls = getCurrentClass();
-      lines.forEach((line) => {
-        const parts = line.split(/[,|\t]+/).map((p) => p.trim());
-        const first = parts[0] || '';
-        const last = parts[1] || '';
-        const group = parts[2] || '-';
-        if (first || last) cls.students.push({ first, last, group });
-      });
-      saveRosters();
-      document.getElementById('bulk-paste-input').value = '';
-      renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
-      showToast(`เพิ่มรายชื่อ ${lines.length} คนแล้ว`);
-    }
-
-    function removeStudent(idx) {
-      const cls = getCurrentClass();
-      cls.students.splice(idx, 1);
-      saveRosters();
-      renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
-      showToast('ลบรายชื่อแล้ว');
-    }
-
-    function resetRoomRosterToDefault() {
-      const def = DEFAULT_CLASSES.find((c) => c.id === currentClassId);
-      if (!def) return;
-      const idx = rosters.findIndex((c) => c.id === currentClassId);
-      rosters[idx] = JSON.parse(JSON.stringify(def));
-      saveRosters();
-      renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
-      showToast('คืนค่ารายชื่อเริ่มต้นเรียบร้อย');
-    }
-
-    function switchPage(page) {
-      ['check', 'history', 'roster'].forEach((p) => {
-        document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
-        const navBtn = document.getElementById(`nav-${p}`);
-        if (p === page) {
-          navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer';
-        } else {
-          navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer';
-        }
-      });
-      if (page === 'history') renderHistoryView();
-      if (page === 'roster') renderRosterTable();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, '&#39;');
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('selected-date').value = getTodayISO();
-      renderClassTabs();
-      onDateOrClassChange();
-    });
-  </script>
-</body>
-</html>
+      document.getElementById('history-detail-title').textContent = `${cls.level} ${cls.groupLabel} — วันที่ ${selectedHistoryDate}
+   
