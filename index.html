@@ -38,20 +38,23 @@
             แผนกวิชาการบัญชี · วิทยาลัยเทคนิคจันทบุรี
           </span>
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
-            ระบบเช็คชื่อรายวัน &amp; ประวัติย้อนหลัง (ปวช.1/1 – ปวส.1/2)
+            ระบบเช็คชื่อรายวัน · สรุปผลกิจกรรม &amp; ประวัติย้อนหลัง
           </h1>
           <p class="text-xs sm:text-sm text-blue-100 mt-1">
-            บันทึกแยกตามวันที่ ระดับชั้น และกลุ่มเรียน · เก็บข้อมูลในเครื่อง (localStorage) · รองรับคัดลอกสรุปส่ง LINE และส่งออก CSV
+            นับสะสมตั้งแต่วันเช็คชื่อครั้งแรก · ขาดหรือลาเกิน 3 ครั้ง = ตกกิจกรรม · แสดงเปอร์เซ็นต์รายบุคคล · รองรับส่ง LINE, CSV และสำรองข้อมูล JSON
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="switchPage('check')" id="nav-check" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer">
+          <button type="button" onclick="switchPage('check')" id="nav-check" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer">
             เช็คชื่อวันนี้
           </button>
-          <button type="button" onclick="switchPage('history')" id="nav-history" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+          <button type="button" onclick="switchPage('summary')" id="nav-summary" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+            สรุป % &amp; ตกกิจกรรม
+          </button>
+          <button type="button" onclick="switchPage('history')" id="nav-history" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
             ประวัติย้อนหลัง
           </button>
-          <button type="button" onclick="switchPage('roster')" id="nav-roster" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
+          <button type="button" onclick="switchPage('roster')" id="nav-roster" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer">
             จัดการรายชื่อ
           </button>
         </div>
@@ -77,7 +80,7 @@
           <label for="search-input" class="block text-xs font-medium text-slate-600 mb-1">
             ค้นหาเลขที่ ชื่อ นามสกุล หรือกลุ่มกิจกรรม
           </label>
-          <input type="text" id="search-input" oninput="renderCheckList()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" id="search-input" oninput="renderAllViews()" placeholder="พิมพ์คำค้นหา..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div class="flex flex-wrap gap-2 sm:justify-end">
           <button type="button" onclick="markAllPresent()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
@@ -100,28 +103,30 @@
           <div id="stat-total" class="text-2xl font-bold text-slate-800 mt-0.5">0</div>
         </div>
         <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
-          <div class="text-xs text-emerald-700 font-medium">มาเรียน</div>
+          <div class="text-xs text-emerald-700 font-medium">มาเรียน (วันนี้)</div>
           <div id="stat-present" class="text-2xl font-bold text-emerald-700 mt-0.5">0</div>
         </div>
         <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 shadow-sm">
-          <div class="text-xs text-amber-800 font-medium">สาย</div>
+          <div class="text-xs text-amber-800 font-medium">สาย (วันนี้)</div>
           <div id="stat-late" class="text-2xl font-bold text-amber-700 mt-0.5">0</div>
         </div>
         <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200 shadow-sm">
-          <div class="text-xs text-sky-800 font-medium">ลา</div>
+          <div class="text-xs text-sky-800 font-medium">ลา (วันนี้)</div>
           <div id="stat-leave" class="text-2xl font-bold text-sky-700 mt-0.5">0</div>
         </div>
         <div class="bg-rose-50 rounded-2xl p-3.5 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
-          <div class="text-xs text-rose-800 font-medium">ขาด / ยังไม่ติ๊ก</div>
+          <div class="text-xs text-rose-800 font-medium">ขาด / ยังไม่ติ๊ก (วันนี้)</div>
           <div id="stat-absent" class="text-2xl font-bold text-rose-700 mt-0.5">0</div>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="text-sm font-medium text-slate-700">
+        <div class="text-xs sm:text-sm font-medium text-slate-700">
           กำลังเช็คชื่อ: <span id="current-room-label" class="font-bold text-blue-700"></span>
           <span class="text-slate-400 mx-1">|</span>
           วันที่: <span id="current-date-label" class="font-semibold text-slate-800"></span>
+          <span class="text-slate-400 mx-1">|</span>
+          เช็คสะสมแล้ว: <span id="cumulative-days-label" class="font-bold text-indigo-700">0 วัน</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="copyLineSummary()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-green-600 hover:bg-green-700 text-white shadow-sm transition cursor-pointer">
@@ -138,9 +143,10 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-100/90 text-slate-700 text-xs sm:text-sm border-b border-slate-200">
-                <th class="py-3 px-3 w-16 text-center">เลขที่</th>
+                <th class="py-3 px-3 w-14 text-center">เลขที่</th>
                 <th class="py-3 px-3">ชื่อ - นามสกุล</th>
                 <th class="py-3 px-3 hidden md:table-cell">กลุ่มกิจกรรม</th>
+                <th class="py-3 px-3 min-w-[190px]">% สะสม &amp; เกณฑ์กิจกรรม</th>
                 <th class="py-3 px-3 text-center">สถานะเช็คชื่อ</th>
                 <th class="py-3 px-3 min-w-[160px]">หมายเหตุ</th>
               </tr>
@@ -150,6 +156,70 @@
         </div>
       </div>
     </main>
+
+    <section id="page-summary" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">สรุปเปอร์เซ็นต์การเข้ากิจกรรม &amp; สถานะตกกิจกรรม (สะสม)</h2>
+            <p class="text-xs text-slate-500">
+              นับตั้งแต่วันเช็คชื่อครั้งแรกของห้อง · เกณฑ์: ขาด + ลา ไม่เกิน 3 ครั้ง (ตั้งแต่ 4 ครั้งขึ้นไป = <span class="text-rose-600 font-semibold">ตกกิจกรรม</span>)
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportSummaryCSV()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
+              ส่งออกตารางสรุป (CSV)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500">วันที่มีการบันทึกสะสม</div>
+            <div id="sum-recorded-days" class="text-xl font-bold text-slate-800 mt-0.5">0 วัน</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200">
+            <div class="text-xs text-emerald-700">ผ่านเกณฑ์ (ขาด+ลา ≤ 2)</div>
+            <div id="sum-pass-count" class="text-xl font-bold text-emerald-700 mt-0.5">0 คน</div>
+          </div>
+          <div class="bg-amber-50 rounded-xl p-3 border border-amber-200">
+            <div class="text-xs text-amber-800">เฝ้าระวัง (ขาด+ลา = 3)</div>
+            <div id="sum-watch-count" class="text-xl font-bold text-amber-700 mt-0.5">0 คน</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-3 border border-rose-200">
+            <div class="text-xs text-rose-800">ตกกิจกรรม (ขาด+ลา &gt; 3)</div>
+            <div id="sum-fail-count" class="text-xl font-bold text-rose-700 mt-0.5">0 คน</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="text-xs font-semibold text-slate-600 mr-1">กรองดู:</span>
+          <button type="button" onclick="setSummaryFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white cursor-pointer">ทั้งหมด</button>
+          <button type="button" onclick="setSummaryFilter('fail')" id="filter-fail" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-700 hover:bg-rose-200 cursor-pointer">ตกกิจกรรม (&gt;3)</button>
+          <button type="button" onclick="setSummaryFilter('watch')" id="filter-watch" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 cursor-pointer">เฝ้าระวัง (=3)</button>
+          <button type="button" onclick="setSummaryFilter('pass')" id="filter-pass" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 cursor-pointer">ผ่านเกณฑ์ (≤2)</button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs border-b border-slate-200">
+                <th class="py-2.5 px-3 w-14 text-center">เลขที่</th>
+                <th class="py-2.5 px-3">ชื่อ - นามสกุล</th>
+                <th class="py-2.5 px-3 text-center">มา</th>
+                <th class="py-2.5 px-3 text-center">สาย</th>
+                <th class="py-2.5 px-3 text-center">ลา</th>
+                <th class="py-2.5 px-3 text-center">ขาด</th>
+                <th class="py-2.5 px-3 text-center">ขาด+ลา</th>
+                <th class="py-2.5 px-3 min-w-[180px]">% การเข้าร่วม</th>
+                <th class="py-2.5 px-3 text-center">สถานะกิจกรรม</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <section id="page-history" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
@@ -200,12 +270,21 @@
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">จัดการรายชื่อของห้องที่เลือก</h2>
-            <p class="text-xs text-slate-500">แก้ไขชื่อ-นามสกุล เพิ่มคนใหม่ หรือนำเข้ารายชื่อแบบวางทีละบรรทัด (รูปแบบ: ชื่อ,นามสกุล,กลุ่ม)</p>
+            <h2 class="text-lg font-bold text-slate-800">จัดการรายชื่อของห้องที่เลือก &amp; สำรองข้อมูล</h2>
+            <p class="text-xs text-slate-500">แก้ไขชื่อ-นามสกุล เพิ่มคนใหม่ หรือสำรอง/กู้คืนข้อมูลทั้งหมด (JSON)</p>
           </div>
-          <button type="button" onclick="resetRoomRosterToDefault()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
-            คืนค่ารายชื่อเริ่มต้นของห้องนี้
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+              สำรองข้อมูล (JSON)
+            </button>
+            <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer">
+              กู้คืนข้อมูล (JSON)
+              <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="resetRoomRosterToDefault()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
+              คืนค่ารายชื่อเริ่มต้นของห้องนี้
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -456,6 +535,7 @@
     let dailyLogs = loadLogs();
     let currentClassId = rosters[0].id;
     let selectedHistoryDate = null;
+    let summaryFilter = 'all';
 
     function getTodayISO() {
       const now = new Date();
@@ -514,6 +594,49 @@
       return dailyLogs[classId][dateStr];
     }
 
+    function getCumulativeStats(cls, studentIndex) {
+      const classLogs = dailyLogs[cls.id] || {};
+      const dates = Object.keys(classLogs).sort();
+      let present = 0, late = 0, leave = 0, absent = 0, recordedSessions = 0;
+
+      dates.forEach((d) => {
+        const rec = classLogs[d]?.[studentIndex];
+        if (!rec || !rec.status) return;
+        recordedSessions++;
+        if (rec.status === 'present') present++;
+        else if (rec.status === 'late') late++;
+        else if (rec.status === 'leave') leave++;
+        else if (rec.status === 'absent') absent++;
+      });
+
+      const absenceAndLeave = absent + leave;
+      const isFailed = absenceAndLeave > 3;
+      const isWatch = !isFailed && absenceAndLeave === 3;
+      const statusKey = isFailed ? 'fail' : (isWatch ? 'watch' : 'pass');
+      const statusText = isFailed
+        ? `ตกกิจกรรม (${absenceAndLeave} ครั้ง)`
+        : (isWatch ? 'เฝ้าระวัง (3/3)' : `ผ่านเกณฑ์ (${absenceAndLeave}/3)`);
+
+      const percent = recordedSessions > 0
+        ? Number(((present / recordedSessions) * 100).toFixed(1))
+        : 0;
+
+      return {
+        totalDaysRecorded: dates.length,
+        recordedSessions,
+        present,
+        late,
+        leave,
+        absent,
+        absenceAndLeave,
+        isFailed,
+        isWatch,
+        statusKey,
+        statusText,
+        percent
+      };
+    }
+
     function renderClassTabs() {
       const container = document.getElementById('class-tabs');
       if (!container) return;
@@ -535,16 +658,29 @@
       });
     }
 
+    function renderAllViews() {
+      renderCheckList();
+      renderSummaryView();
+      renderHistoryView();
+      renderRosterTable();
+    }
+
     function onDateOrClassChange() {
       const cls = getCurrentClass();
       const dateStr = getSelectedDate();
       const roomEl = document.getElementById('current-room-label');
       const dateEl = document.getElementById('current-date-label');
+      const cumDaysEl = document.getElementById('cumulative-days-label');
+      const recordedDates = Object.keys(dailyLogs[cls.id] || {}).sort();
+
       if (roomEl) roomEl.textContent = `${cls.level} ${cls.groupLabel}`;
       if (dateEl) dateEl.textContent = dateStr;
-      renderCheckList();
-      renderHistoryView();
-      renderRosterTable();
+      if (cumDaysEl) {
+        cumDaysEl.textContent = recordedDates.length
+          ? `${recordedDates.length} วัน (เริ่ม ${recordedDates[0]})`
+          : '0 วัน';
+      }
+      renderAllViews();
     }
 
     function setStudentStatus(index, status) {
@@ -557,8 +693,7 @@
         note: current.note || ''
       };
       saveLogs();
-      renderCheckList();
-      renderHistoryView();
+      onDateOrClassChange();
     }
 
     function setStudentNote(index, noteVal) {
@@ -582,8 +717,7 @@
         dayLog[idx] = { status: 'present', note: dayLog[idx]?.note || '' };
       });
       saveLogs();
-      renderCheckList();
-      renderHistoryView();
+      onDateOrClassChange();
       showToast('ทำเครื่องหมาย "มาเรียน" ทั้งหมดแล้ว');
     }
 
@@ -594,8 +728,7 @@
         delete dailyLogs[cls.id][dateStr];
         saveLogs();
       }
-      renderCheckList();
-      renderHistoryView();
+      onDateOrClassChange();
       showToast('ล้างสถานะของวันนี้แล้ว');
     }
 
@@ -605,6 +738,30 @@
       const idx = Math.floor(Math.random() * cls.students.length);
       const s = cls.students[idx];
       showToast(`สุ่มได้เลขที่ ${idx + 1}: ${s.first} ${s.last}`);
+    }
+
+    function renderPercentBadge(stat) {
+      const barColor = stat.isFailed
+        ? 'bg-rose-500'
+        : (stat.isWatch ? 'bg-amber-500' : 'bg-emerald-500');
+      const badgeClass = stat.isFailed
+        ? 'bg-rose-100 text-rose-800 border border-rose-200'
+        : (stat.isWatch
+          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+          : 'bg-emerald-100 text-emerald-800 border border-emerald-200');
+      const pctLabel = stat.recordedSessions > 0 ? `${stat.percent.toFixed(1)}%` : '0.0%';
+
+      return `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-1 text-xs">
+            <span class="font-bold text-slate-800">${pctLabel}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold ${badgeClass}">${escapeHtml(stat.statusText)}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} transition-all" style="width: ${Math.min(100, Math.max(0, stat.percent))}%"></div>
+          </div>
+        </div>
+      `;
     }
 
     function renderCheckList() {
@@ -645,14 +802,18 @@
 
         const record = dayLog[idx] || { status: '', note: '' };
         const st = record.status || '';
+        const cum = getCumulativeStats(cls, idx);
 
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 transition';
+        tr.className = cum.isFailed
+          ? 'bg-rose-50/40 hover:bg-rose-50/80 transition'
+          : 'hover:bg-slate-50/80 transition';
 
         tr.innerHTML = `
           <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
           <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(fullName)}</td>
           <td class="py-2.5 px-3 hidden md:table-cell text-xs text-slate-500">${escapeHtml(groupText)}</td>
+          <td class="py-2.5 px-3">${renderPercentBadge(cum)}</td>
           <td class="py-2.5 px-3">
             <div class="flex flex-wrap items-center justify-center gap-1.5">
               <button type="button" onclick="setStudentStatus(${idx}, 'present')"
@@ -692,9 +853,86 @@
       });
     }
 
+    function setSummaryFilter(filterKey) {
+      summaryFilter = filterKey;
+      ['all', 'fail', 'watch', 'pass'].forEach((k) => {
+        const btn = document.getElementById(`filter-${k}`);
+        if (!btn) return;
+        if (k === filterKey) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow cursor-pointer';
+        } else {
+          const baseMap = {
+            all: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+            fail: 'bg-rose-100 text-rose-700 hover:bg-rose-200',
+            watch: 'bg-amber-100 text-amber-800 hover:bg-amber-200',
+            pass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+          };
+          btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold ${baseMap[k]} cursor-pointer`;
+        }
+      });
+      renderSummaryView();
+    }
+
+    function renderSummaryView() {
+      const cls = getCurrentClass();
+      const searchEl = document.getElementById('search-input');
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const tbody = document.getElementById('summary-tbody');
+      if (!tbody) return;
+
+      let passCount = 0, watchCount = 0, failCount = 0, recordedDays = 0;
+      const rowsData = cls.students.map((s, idx) => {
+        const cum = getCumulativeStats(cls, idx);
+        recordedDays = Math.max(recordedDays, cum.totalDaysRecorded);
+        if (cum.statusKey === 'fail') failCount++;
+        else if (cum.statusKey === 'watch') watchCount++;
+        else passCount++;
+        return { student: s, idx, cum };
+      });
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+      setText('sum-recorded-days', `${recordedDays} วัน`);
+      setText('sum-pass-count', `${passCount} คน`);
+      setText('sum-watch-count', `${watchCount} คน`);
+      setText('sum-fail-count', `${failCount} คน`);
+
+      tbody.innerHTML = '';
+      rowsData.forEach(({ student, idx, cum }) => {
+        if (summaryFilter !== 'all' && cum.statusKey !== summaryFilter) return;
+        const fullName = `${student.first} ${student.last}`.trim();
+        const matchText = `${idx + 1} ${fullName} ${student.group || '-'}`.toLowerCase();
+        if (query && !matchText.includes(query)) return;
+
+        const statusBadge = cum.isFailed
+          ? '<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">ตกกิจกรรม</span>'
+          : (cum.isWatch
+            ? '<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900">เฝ้าระวัง</span>'
+            : '<span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">ผ่านเกณฑ์</span>');
+
+        const tr = document.createElement('tr');
+        tr.className = cum.isFailed ? 'bg-rose-50/50' : 'hover:bg-slate-50/80';
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
+          <td class="py-2 px-3 font-medium text-slate-800">${escapeHtml(fullName)}</td>
+          <td class="py-2 px-3 text-center text-emerald-700 font-semibold">${cum.present}</td>
+          <td class="py-2 px-3 text-center text-amber-700 font-semibold">${cum.late}</td>
+          <td class="py-2 px-3 text-center text-sky-700 font-semibold">${cum.leave}</td>
+          <td class="py-2 px-3 text-center text-rose-700 font-semibold">${cum.absent}</td>
+          <td class="py-2 px-3 text-center font-bold ${cum.isFailed ? 'text-rose-600' : 'text-slate-800'}">${cum.absenceAndLeave}</td>
+          <td class="py-2 px-3">${renderPercentBadge(cum)}</td>
+          <td class="py-2 px-3 text-center">${statusBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function buildSummaryTextFor(cls, dateStr) {
       const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
       const presentList = [], lateList = [], leaveList = [], absentList = [], uncheckedList = [];
+      const watchList = [], failList = [];
 
       cls.students.forEach((s, i) => {
         const rec = dayLog[i] || { status: '', note: '' };
@@ -704,17 +942,43 @@
         else if (rec.status === 'leave') leaveList.push(label);
         else if (rec.status === 'absent') absentList.push(label);
         else uncheckedList.push(label);
+
+        const cum = getCumulativeStats(cls, i);
+        const cumLabel = `${i + 1}. ${s.first} ${s.last} (${cum.percent.toFixed(1)}% | ขาด+ลา ${cum.absenceAndLeave}ครั้ง)`;
+        if (cum.isFailed) failList.push(cumLabel);
+        else if (cum.isWatch) watchList.push(cumLabel);
       });
 
       return [
         `📋 สรุปเช็คชื่อ ${cls.level} ${cls.groupLabel}`,
         `📅 วันที่: ${dateStr}`,
         `👥 ทั้งหมด ${cls.students.length} คน | มา ${presentList.length} | สาย ${lateList.length} | ลา ${leaveList.length} | ขาด ${absentList.length} | ยังไม่ระบุ ${uncheckedList.length}`,
-        lateList.length ? `\n⏰ สาย (${lateList.length}):\n` + lateList.join('\n') : '',
-        leaveList.length ? `\n📝 ลา (${leaveList.length}):\n` + leaveList.join('\n') : '',
-        absentList.length ? `\n❌ ขาด (${absentList.length}):\n` + absentList.join('\n') : '',
-        uncheckedList.length ? `\n⏳ ยังไม่ระบุ (${uncheckedList.length}):\n` + uncheckedList.join('\n') : ''
-      ].filter(Boolean).join('\n');
+        lateList.length ? `
+⏰ สาย (${lateList.length}):
+` + lateList.join('
+') : '',
+        leaveList.length ? `
+📝 ลา (${leaveList.length}):
+` + leaveList.join('
+') : '',
+        absentList.length ? `
+❌ ขาด (${absentList.length}):
+` + absentList.join('
+') : '',
+        uncheckedList.length ? `
+⏳ ยังไม่ระบุ (${uncheckedList.length}):
+` + uncheckedList.join('
+') : '',
+        watchList.length ? `
+⚠️ เฝ้าระวัง ขาด+ลา = 3 ครั้ง (${watchList.length}):
+` + watchList.join('
+') : '',
+        failList.length ? `
+🚫 ตกกิจกรรม ขาด+ลา > 3 ครั้ง (${failList.length}):
+` + failList.join('
+') : ''
+      ].filter(Boolean).join('
+');
     }
 
     function copyLineSummary() {
@@ -743,7 +1007,8 @@
     }
 
     function downloadCSV(filename, rows) {
-      const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csvContent = '﻿' + rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('
+');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -757,13 +1022,33 @@
       const cls = getCurrentClass();
       const dateStr = getSelectedDate();
       const dayLog = (dailyLogs[cls.id] && dailyLogs[cls.id][dateStr]) || {};
-      const rows = [['วันที่', 'ระดับชั้น', 'กลุ่มเรียน', 'เลขที่', 'ชื่อ', 'นามสกุล', 'กลุ่มกิจกรรม', 'สถานะ', 'หมายเหตุ']];
+      const rows = [['วันที่', 'ระดับชั้น', 'กลุ่มเรียน', 'เลขที่', 'ชื่อ', 'นามสกุล', 'กลุ่มกิจกรรม', 'สถานะวันนี้', 'หมายเหตุ', '% เข้าร่วมสะสม', 'ขาด+ลาสะสม', 'สถานะกิจกรรม']];
       cls.students.forEach((s, idx) => {
         const rec = dayLog[idx] || { status: '', note: '' };
-        rows.push([dateStr, cls.level, cls.groupLabel, idx + 1, s.first, s.last, s.group || '-', statusLabelThai(rec.status), rec.note || '']);
+        const cum = getCumulativeStats(cls, idx);
+        rows.push([
+          dateStr, cls.level, cls.groupLabel, idx + 1, s.first, s.last, s.group || '-',
+          statusLabelThai(rec.status), rec.note || '',
+          `${cum.percent.toFixed(1)}%`, cum.absenceAndLeave, cum.statusText
+        ]);
       });
       downloadCSV(`เช็คชื่อ_${cls.level}_${cls.code}_${dateStr}.csv`, rows);
       showToast('ดาวน์โหลดไฟล์ CSV ของวันนี้แล้ว');
+    }
+
+    function exportSummaryCSV() {
+      const cls = getCurrentClass();
+      const rows = [['ระดับชั้น', 'กลุ่มเรียน', 'เลขที่', 'ชื่อ', 'นามสกุล', 'มา', 'สาย', 'ลา', 'ขาด', 'ขาด+ลา', '% เข้าร่วม', 'สถานะกิจกรรม']];
+      cls.students.forEach((s, idx) => {
+        const cum = getCumulativeStats(cls, idx);
+        rows.push([
+          cls.level, cls.groupLabel, idx + 1, s.first, s.last,
+          cum.present, cum.late, cum.leave, cum.absent, cum.absenceAndLeave,
+          `${cum.percent.toFixed(1)}%`, cum.statusText
+        ]);
+      });
+      downloadCSV(`สรุปกิจกรรม_${cls.level}_${cls.code}_${getTodayISO()}.csv`, rows);
+      showToast('ส่งออกตารางสรุปกิจกรรม (CSV) แล้ว');
     }
 
     function exportAllHistoryCSV() {
@@ -786,6 +1071,52 @@
       }
       downloadCSV(`ประวัติเช็คชื่อทั้งหมด_${getTodayISO()}.csv`, rows);
       showToast('ส่งออกประวัติทั้งหมดเป็นไฟล์ CSV แล้ว');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        rostersKey: STORAGE_ROSTERS_KEY,
+        logsKey: STORAGE_LOGS_KEY,
+        rosters,
+        dailyLogs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `สำรองข้อมูลเช็คชื่อ_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล JSON แล้ว');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(parsed.rosters) && parsed.rosters.length > 0) {
+            rosters = parsed.rosters;
+            saveRosters();
+          }
+          if (parsed.dailyLogs && typeof parsed.dailyLogs === 'object') {
+            dailyLogs = parsed.dailyLogs;
+            saveLogs();
+          }
+          currentClassId = rosters[0].id;
+          selectedHistoryDate = null;
+          renderClassTabs();
+          onDateOrClassChange();
+          showToast('กู้คืนข้อมูลจากไฟล์ JSON สำเร็จ');
+        } catch (err) {
+          showToast('ไฟล์ JSON ไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
     }
 
     function renderHistoryView() {
@@ -880,8 +1211,7 @@
         saveLogs();
         showToast(`ลบข้อมูลวันที่ ${selectedHistoryDate} แล้ว`);
         selectedHistoryDate = null;
-        renderCheckList();
-        renderHistoryView();
+        onDateOrClassChange();
       }
     }
 
@@ -919,6 +1249,7 @@
       saveRosters();
       renderClassTabs();
       renderCheckList();
+      renderSummaryView();
       showToast('บันทึกรายชื่อแล้ว');
     }
 
@@ -940,22 +1271,22 @@
       if (lastEl) lastEl.value = '';
       if (groupEl) groupEl.value = '';
       renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
+      renderAllViews();
       showToast('เพิ่มรายชื่อใหม่แล้ว');
     }
 
     function bulkAddStudents() {
       const bulkEl = document.getElementById('bulk-paste-input');
       const raw = bulkEl ? bulkEl.value : '';
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const lines = raw.split(/?
+/).map((l) => l.trim()).filter(Boolean);
       if (!lines.length) {
         showToast('ยังไม่มีข้อความรายชื่อที่วาง');
         return;
       }
       const cls = getCurrentClass();
       lines.forEach((line) => {
-        const parts = line.split(/[,|\t]+/).map((p) => p.trim());
+        const parts = line.split(/[,|	]+/).map((p) => p.trim());
         const first = parts[0] || '';
         const last = parts[1] || '';
         const group = parts[2] || '-';
@@ -964,8 +1295,7 @@
       saveRosters();
       if (bulkEl) bulkEl.value = '';
       renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
+      renderAllViews();
       showToast(`เพิ่มรายชื่อ ${lines.length} คนแล้ว`);
     }
 
@@ -974,8 +1304,7 @@
       cls.students.splice(idx, 1);
       saveRosters();
       renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
+      renderAllViews();
       showToast('ลบรายชื่อแล้ว');
     }
 
@@ -986,24 +1315,24 @@
       rosters[idx] = JSON.parse(JSON.stringify(def));
       saveRosters();
       renderClassTabs();
-      renderCheckList();
-      renderRosterTable();
+      renderAllViews();
       showToast('คืนค่ารายชื่อเริ่มต้นเรียบร้อย');
     }
 
     function switchPage(page) {
-      ['check', 'history', 'roster'].forEach((p) => {
+      ['check', 'summary', 'history', 'roster'].forEach((p) => {
         const pageEl = document.getElementById(`page-${p}`);
         if (pageEl) pageEl.classList.toggle('hidden', p !== page);
         const navBtn = document.getElementById(`nav-${p}`);
         if (navBtn) {
           if (p === page) {
-            navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer';
+            navBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-blue-800 shadow transition cursor-pointer';
           } else {
-            navBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer';
+            navBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900/50 hover:bg-blue-900/70 text-white border border-white/20 transition cursor-pointer';
           }
         }
       });
+      if (page === 'summary') renderSummaryView();
       if (page === 'history') renderHistoryView();
       if (page === 'roster') renderRosterTable();
     }
